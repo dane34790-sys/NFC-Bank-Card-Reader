@@ -82,34 +82,45 @@ async function getCardData(id) {
 
 async function deductOneEuro(id, data) {
     try {
-        let currentBalance = 0;
-        if (data.salary) {
-            currentBalance = parseFloat(String(data.salary).replace(/[^0-9.]/g, '')) || 0;
-        } else if (data.accountBalance) {
-            currentBalance = parseFloat(String(data.accountBalance).replace(/[^0-9.]/g, '')) || 0;
+        // 🔍 پیدا کردن موجودی Remainder Balance فعلی (همون اکانت نامبر)
+        let currentRemainder = 0;
+        
+        // اولویت اول: فیلد account (که پنل ادمین ذخیره می‌کنه)
+        if (data.account) {
+            currentRemainder = parseFloat(String(data.account).replace(/[^0-9.]/g, '')) || 0;
+        } 
+        // اولویت دوم: فیلد accountNumber
+        else if (data.accountNumber) {
+            currentRemainder = parseFloat(String(data.accountNumber).replace(/[^0-9.]/g, '')) || 0;
+        } 
+        // اولویت سوم: فیلد remainderBalance
+        else if (data.remainderBalance) {
+            currentRemainder = parseFloat(String(data.remainderBalance).replace(/[^0-9.]/g, '')) || 0;
         }
         
-        let newBalance = Math.max(0, currentBalance - 1);
-        let newBalanceStr = '€' + newBalance.toLocaleString('en-US', {
-            minimumFractionDigits: 0,
-            maximumFractionDigits: 0
-        });
+        // فقط ۱ یورو از Remainder کم میکنیم
+        let newRemainder = Math.max(0, currentRemainder - 1);
+        let newRemainderStr = String(newRemainder);
         
         try {
+            // آپدیت دیتابیس: فقط و فقط فیلدهای مربوط به Remainder رو آپدیت میکنیم
+            // فیلدهای salary و accountBalance اصلاً دست نمی‌خورن!
             await database.ref('employees/' + id).update({
-                salary: newBalanceStr,
-                accountBalance: newBalance,
-                remainderBalance: Math.max(0, newBalance - 10),
+                account: newRemainderStr,
+                accountNumber: newRemainderStr,
+                remainderBalance: newRemainderStr,
                 lastFeeDate: Date.now()
             });
         } catch (err) {
             console.warn('⚠️ Could not update Firebase:', err);
         }
         
+        // دیتای آپدیت شده رو برمی‌گردونیم که توی صفحه نمایش داده بشه
         return {
             ...data,
-            salary: newBalanceStr,
-            accountBalance: newBalance
+            account: newRemainderStr,
+            accountNumber: newRemainderStr,
+            remainderBalance: newRemainderStr
         };
     } catch (err) {
         console.error('❌ Error deducting fee:', err);
@@ -358,13 +369,13 @@ function showCardInfo(data) {
     
     const infoContent = document.getElementById('infoContent');
     if (infoContent) {
+        // 👇 خط مربوط به Remainder Balance کاملاً حذف شد
         infoContent.innerHTML = `
             <div style="color:#ffd700; margin-bottom:3px;">🌐 Status: <span style="color:#4caf50;">${data.cardStatus || data.status || 'Online'}</span></div>
             <div style="color:#ffd700; margin-bottom:3px;">🏛️ Name Bank: <span style="color:#4caf50;">${data.nameBank || 'COMMERZBANK'}</span></div>
             <div style="color:#ffd700; margin-bottom:3px;">👤 Account Name: <span style="color:#4caf50;">${data.accountName || 'MAZDAK MONSHIZADEH'}</span></div>
             <div style="color:#ffd700; margin-bottom:3px;">💳 Card Number: <span style="color:#4caf50;">${data.cardNumber || '5232242096782922'}</span></div>
             <div style="color:#ffd700; margin-bottom:3px;">💰 Account Balance: <span style="color:#4caf50;">${data.salary || data.accountBalance || '€8,538,616'}</span></div>
-            <div style="color:#ffd700; margin-bottom:3px;">💰 Remainder Balance: <span style="color:#4caf50;">${data.remainderBalance || '€8,538,606'}</span></div>
             <div style="color:#ffd700; margin-bottom:3px;">🔑 Security Key: <span style="color:#4caf50;">${data.securityKey || 'Delta789032Delta'}</span></div>
             <div style="color:#ffd700; margin-bottom:3px;">📍 Zip Code: <span style="color:#4caf50;">${data.zipCode || 'De65590'}</span></div>
             <div style="color:#ffd700; margin-bottom:3px;">🔒 Cvv2: <span style="color:#4caf50;">${data.cvv2 || '522'}</span></div>
