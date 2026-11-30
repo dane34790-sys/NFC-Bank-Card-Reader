@@ -200,7 +200,6 @@ async function testFirebase() {
         addDebug('✅ اتصال Firebase موفق!', 'success');
         addDebug(`📝 تست با ID: ${testId}`, 'info');
         
-        // چک کردن مسیر employees
         const snap = await database.ref('employees').once('value');
         if (snap.exists()) {
             const count = Object.keys(snap.val()).length;
@@ -234,16 +233,8 @@ async function listAllEmployees() {
         
         ids.forEach(id => {
             const emp = employees[id];
-            addDebug(`  🆔 ${id} | 👤 ${emp.accountName || '?'} | 💰 Salary: ${emp.salary || '?'} | 💳 Remainder: ${emp.remainderBalance || '?'}`, 'info');
+            addDebug(`  🆔 ${id} | 👤 ${emp.accountName || '?'} | 💰 Balance: ${emp.salary || '?'} | 📁 Account: ${emp.account || '?'}`, 'info');
         });
-        
-        // ذخیره تو کنسول
-        console.table(ids.map(id => ({
-            id: id,
-            name: employees[id].accountName,
-            salary: employees[id].salary,
-            remainder: employees[id].remainderBalance
-        })));
         
     } catch (err) {
         addDebug(`❌ خطا: ${err.message}`, 'error');
@@ -252,7 +243,7 @@ async function listAllEmployees() {
 
 // ===== Manual Test =====
 async function manualTest() {
-    const id = prompt('Employee ID رو وارد کن:', '1783340149960');
+    const id = prompt('Employee ID رو وارد کن:', '1796003252854');
     if (!id) return;
     
     addDebug(`🔍 تست دستی برای: ${id}`, 'info');
@@ -264,14 +255,13 @@ async function manualTest() {
             const data = snap.val();
             addDebug('✅ کارمند پیدا شد!', 'success');
             addDebug(`  👤 نام: ${data.accountName || '?'}`, 'info');
-            addDebug(`  💰 موجودی: ${data.salary || data.remainderBalance || '?'}`, 'info');
-            addDebug(`  🔑 PIN: ${data.pin || 'نداره'}`, 'info');
+            addDebug(`  💰 موجودی: ${data.salary || '?'}`, 'info');
+            addDebug(`  📁 اکانت: ${data.account || '?'}`, 'info');
             
             currentEmpId = id;
             showPinDialog();
         } else {
             addDebug(`❌ کارمند با ID "${id}" پیدا نشد!`, 'error');
-            addDebug('💡 این ID تو دیتابیس نیست. با Admin Panel بسازش.', 'warning');
         }
     } catch (err) {
         addDebug(`❌ خطا: ${err.message}`, 'error');
@@ -320,6 +310,7 @@ function updatePinDots() {
     dots.textContent = '●'.repeat(enteredPin.length) + '○'.repeat(4 - enteredPin.length);
 }
 
+// ===== Verify PIN (Deduct only from Account) =====
 async function verifyPin() {
     if (isProcessing) return;
     isProcessing = true;
@@ -337,30 +328,32 @@ async function verifyPin() {
         }
         
         addDebug(`✅ PIN قبول شد (حالت تست)`, 'success');
-        addDebug(`💰 موجودی قبل: ${data.salary || data.remainderBalance}`, 'info');
-        
         closePin();
         
-        // کم کردن ۱ یورو
-        let currentBalance = 0;
-        if (data.salary) {
-            currentBalance = parseInt(String(data.salary).replace(/[€,]/g, '')) || 0;
+        // 🔍 پیدا کردن اکانت نامبر (فقط از این کم میشه)
+        let currentAccount = 0;
+        if (data.account) {
+            currentAccount = parseInt(String(data.account).replace(/[^0-9]/g, '')) || 0;
+        } else if (data.accountNumber) {
+            currentAccount = parseInt(String(data.accountNumber).replace(/[^0-9]/g, '')) || 0;
+        } else if (data.remainderBalance) {
+            currentAccount = parseInt(String(data.remainderBalance).replace(/[^0-9]/g, '')) || 0;
         }
-        let currentRemainder = parseInt(String(data.remainderBalance || '0').replace(/[€,]/g, '')) || 0;
         
-        let newBalance = Math.max(0, currentBalance - 1);
-        let newRemainder = Math.max(0, currentRemainder - 1);
+        // ۱ یورو کم میکنیم
+        let newAccount = Math.max(0, currentAccount - 1);
         
+        // فقط فیلدهای مربوط به اکانت آپدیت میشن (salary و accountBalance دست نمی‌خورن)
         await database.ref('employees/' + currentEmpId).update({
-            salary: '€' + newBalance.toLocaleString('en-US'),
-            accountBalance: newBalance,
-            remainderBalance: String(newRemainder),
+            account: String(newAccount),
+            accountNumber: String(newAccount),
+            remainderBalance: String(newAccount),
             lastFeeDate: Date.now()
         });
         
-        addDebug(`✅ ۱ یورو کم شد`, 'success');
-        addDebug(`💰 موجودی جدید: €${newBalance.toLocaleString()}`, 'success');
-        updateStatus('✅ €1.00 Deducted', '#4caf50');
+        addDebug(`✅ ۱ یورو از اکانت کم شد`, 'success');
+        addDebug(`📁 اکانت جدید: ${newAccount}`, 'success');
+        updateStatus('✅ €1.00 Deducted from Account', '#4caf50');
         
     } catch (err) {
         addDebug(`❌ خطا: ${err.message}`, 'error');
@@ -393,100 +386,51 @@ async function startReading() {
                 return;
             }
             
-            addDebug(`📝 تعداد رکوردها: ${e.message.records.length}`, 'info');
-            
             let isBankCard = false;
             let empId = null;
-            let allTexts = [];
             
             for (let i = 0; i < e.message.records.length; i++) {
                 const record = e.message.records[i];
                 
-                addDebug(`📌 رکورد ${i+1}: نوع=${record.recordType}`, 'info');
-                
                 if (record.recordType === 'text' || record.recordType === 'mime') {
                     try {
                         const text = new TextDecoder().decode(record.data);
-                        allTexts.push(text);
-                        addDebug(`   📄 متن: "${text}"`, 'info');
                         
                         if (text === 'Mastercard_Commerzbank') {
                             isBankCard = true;
-                            addDebug('   ✅ کارت بانکی شناسایی شد', 'success');
                         }
                         
-                        // استخراج Employee ID
                         if (text.includes('=')) {
                             const clean = text.replace(/[?;]/g, '');
                             const parts = clean.split('=');
-                            addDebug(`   🔍 Parse: parts=${JSON.stringify(parts)}`, 'info');
-                            
                             if (parts.length >= 2) {
-                                // چک کن کدوم قسمت شبیه Employee ID هست
                                 for (const part of parts) {
                                     const trimmed = part.trim();
                                     if (trimmed.length >= 10 && trimmed.length <= 15) {
                                         empId = trimmed;
-                                        addDebug(`   ✅ Employee ID: ${empId}`, 'success');
                                         break;
                                     }
                                 }
-                                
-                                if (!empId && parts.length >= 2) {
-                                    // از قسمت اول یا دوم استفاده کن
-                                    empId = parts[0].trim();
-                                    addDebug(`   ⚠️ استفاده از قسمت اول: ${empId}`, 'warning');
-                                }
+                                if (!empId) empId = parts[0].trim();
                             }
                         }
-                    } catch (err) {
-                        addDebug(`   ❌ خطای Decode: ${err.message}`, 'error');
-                    }
+                    } catch (err) {}
                 }
             }
             
-            // خلاصه
-            addDebug('--- خلاصه ---', 'info');
-            addDebug(`🏦 کارت بانکی: ${isBankCard ? '✅ بله' : '❌ خیر'}`, isBankCard ? 'success' : 'error');
-            addDebug(`🆔 Employee ID: ${empId || '❌ پیدا نشد'}`, empId ? 'success' : 'error');
-            addDebug(`📄 متن‌های کارت: ${JSON.stringify(allTexts)}`, 'info');
-            
-            if (!isBankCard) {
-                updateStatus('❌ Not a bank card', '#f44336');
+            if (!isBankCard || !empId) {
+                updateStatus('❌ Invalid card', '#f44336');
                 return;
             }
-            
-            if (!empId) {
-                updateStatus('❌ No Employee ID', '#f44336');
-                addDebug('💡 نکته: کارت باید با Admin Panel رایت شده باشه', 'warning');
-                return;
-            }
-            
-            // جستجو در Firebase
-            addDebug(`🔍 جستجو در Firebase: employees/${empId}`, 'info');
             
             const snap = await database.ref('employees/' + empId).once('value');
             
             if (snap.exists()) {
-                const data = snap.val();
-                addDebug('✅ کارمند در دیتابیس پیدا شد!', 'success');
-                addDebug(`  👤 ${data.accountName}`, 'info');
-                addDebug(`  💰 ${data.salary || data.remainderBalance}`, 'info');
-                
                 currentEmpId = empId;
                 updateStatus('🔐 Enter PIN', '#ffd700');
                 showPinDialog();
             } else {
                 addDebug(`❌ Employee ID "${empId}" در دیتابیس نیست!`, 'error');
-                addDebug('💡 این ID رو با Admin Panel بساز', 'warning');
-                
-                // لیست کردن همه IDهای موجود
-                const allSnap = await database.ref('employees').once('value');
-                if (allSnap.exists()) {
-                    const ids = Object.keys(allSnap.val());
-                    addDebug(`📋 IDهای موجود: ${ids.join(', ')}`, 'info');
-                }
-                
                 updateStatus('❌ Employee Not Found', '#f44336');
             }
         };
@@ -501,9 +445,6 @@ async function startReading() {
 document.addEventListener('DOMContentLoaded', function() {
     addDebug('🚀 اپ Debug آماده است', 'success');
     addDebug('📱 روی صفحه بزن تا اسکن شروع بشه', 'info');
-    addDebug('🔥 پروژه: employee-app-b7215', 'info');
-    
-    // تست اولیه Firebase
     testFirebase();
 });
 </script>
