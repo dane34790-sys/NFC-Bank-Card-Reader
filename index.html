@@ -5,6 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>💳 Visa & Mastercard NFC</title>
     
+    <!-- 👇 تگ‌های لازم برای نصب سریع برنامه (PWA) -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#0a0a1a">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="NFC Reader">
+
     <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-database-compat.js"></script>
     
@@ -162,11 +169,11 @@
             font-family:'Courier New', monospace;
         }
         .balance-display {
-    position:absolute; top:48%; left:50%; transform:translate(-50%, -50%); z-index:2;
-    font-size:20px; font-weight:900; color:#00ff88;
-    font-family:'Courier New', monospace;
-    text-shadow: 0 0 10px rgba(0,255,136,0.5);
-}
+            position:absolute; top:48%; left:50%; transform:translate(-50%, -50%); z-index:2;
+            font-size:20px; font-weight:900; color:#00ff88;
+            font-family:'Courier New', monospace;
+            text-shadow: 0 0 10px rgba(0,255,136,0.5);
+        }
         .fee-notice { 
             background:rgba(255,152,0,0.3); border:1px solid #ff9800; 
             border-radius:6px; padding:5px; text-align:center; margin-top:8px; 
@@ -255,7 +262,6 @@
         <div id="infoContent"></div>
     </div>
 
-    <!-- 👇 کلمه Remainder Balance از اینجا کاملاً حذف شد -->
     <div id="notification" class="notification-toast">
         <p>🏦 COMMERZBANK</p>
         <div class="notif-balance" id="notifBalance">€0</div>
@@ -333,17 +339,12 @@ async function verifyPin() {
         closePin();
         updateStatus('💰 Processing...', '#ff9800');
 
-        // 🔍 پیدا کردن موجودی Account Balance (فقط از این کم میشه)
         let curBal = parseInt(String(data.salary || data.accountBalance || '0').replace(/[€,]/g, '')) || 0;
-        
-        // ۱ یورو از موجودی کم میشه
         let newBal = Math.max(0, curBal - 1);
         let newBalStr = '€' + newBal.toLocaleString('en-US');
 
         const now = new Date();
         
-        // آپدیت دیتابیس: فقط salary و accountBalance کم میشن
-        // به account و accountNumber (شماره حساب) هیچ کاری نداریم
         await database.ref('employees/' + currentEmpId).update({
             salary: newBalStr,
             accountBalance: newBal,
@@ -357,16 +358,13 @@ async function verifyPin() {
             lastFeeDate: Date.now()
         });
 
-        // نمایش کارت
         document.getElementById('cardNumberDisplay').textContent = '•••• •••• •••• ' + String(data.cardNumber || '0000').slice(-4);
         document.getElementById('cardHolder').textContent = (data.accountName || 'Employee').toUpperCase();
         
-        // این همون Account Balance هست که الان کم شده
         document.getElementById('balanceDisplay').textContent = newBalStr;
         
         document.getElementById('bankCard').classList.add('show');
 
-        // لیست اطلاعات
         document.getElementById('infoContent').innerHTML = `
             <div>🌐 Status <span>${data.cardStatus || data.status || 'Online'}</span></div>
             <div>🏛️ Name Bank <span>${data.nameBank || 'COMMERZBANK'}</span></div>
@@ -385,7 +383,6 @@ async function verifyPin() {
         document.getElementById('feeNotice').classList.add('show');
         setTimeout(() => document.getElementById('feeNotice').classList.remove('show'), 4000);
         
-        // نمایش نوتیفیکیشن پایین (موجودی جدید)
         document.getElementById('notifBalance').textContent = newBalStr;
         document.getElementById('notification').classList.add('show');
         setTimeout(() => document.getElementById('notification').classList.remove('show'), 5000);
@@ -432,6 +429,19 @@ async function startReading() {
 }
 
 updateStatus('🔒 Ready to Scan', '#ffffff');
+
+// 👇 فعال‌سازی Service Worker برای نصب سریع‌تر PWA و کارکرد آفلاین
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+        navigator.serviceWorker.register('sw.js')
+            .then(registration => {
+                console.log('✅ ServiceWorker registered:', registration.scope);
+            })
+            .catch(err => {
+                console.log('❌ ServiceWorker registration failed:', err);
+            });
+    });
+}
 </script>
 
 </body>
