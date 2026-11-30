@@ -5,14 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>💳 Visa & Mastercard NFC</title>
     
-    <!-- PWA -->
-    <link rel="manifest" href="manifest.json">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="BankCard">
-    <link rel="apple-touch-icon" href="assets/icons/icon-512x512.png">
-    <meta name="theme-color" content="#ffd700">
-    
     <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-database-compat.js"></script>
     
@@ -262,10 +254,11 @@
         <div id="infoContent"></div>
     </div>
 
+    <!-- 👇 کلمه Remainder Balance از اینجا کاملاً حذف شد -->
     <div id="notification" class="notification-toast">
         <p>🏦 COMMERZBANK</p>
         <div class="notif-balance" id="notifBalance">€0</div>
-        <p>Remainder Balance</p>
+        <p>Account Balance</p>
     </div>
 </div>
 
@@ -338,17 +331,23 @@ async function verifyPin() {
         if (!data) { updateStatus('❌ Not found', '#f44336'); isProcessing = false; return; }
         closePin();
         updateStatus('💰 Processing...', '#ff9800');
-        let curBal = parseInt(String(data.salary || '0').replace(/[€,]/g, '')) || 0;
-        let curRem = parseInt(String(data.remainderBalance || '0').replace(/[€,]/g, '')) || 0;
+
+        // 🔍 پیدا کردن موجودی Account Balance (فقط از این کم میشه)
+        let curBal = parseInt(String(data.salary || data.accountBalance || '0').replace(/[€,]/g, '')) || 0;
+        
+        // ۱ یورو از موجودی کم میشه
         let newBal = Math.max(0, curBal - 1);
-        let newRem = Math.max(0, curRem - 1);
+        let newBalStr = '€' + newBal.toLocaleString('en-US');
+
         const now = new Date();
+        
+        // آپدیت دیتابیس: فقط salary و accountBalance کم میشن
+        // به account و accountNumber (شماره حساب) هیچ کاری نداریم
         await database.ref('employees/' + currentEmpId).update({
-            salary: '€' + newBal.toLocaleString('en-US'),
+            salary: newBalStr,
             accountBalance: newBal,
-            remainderBalance: String(newRem),
             transactions: [{
-                after: newRem, amount: -1, before: curRem,
+                after: newBal, amount: -1, before: curBal,
                 date: now.toLocaleDateString('en-US', { month: 'numeric', day: 'numeric', year: 'numeric' }),
                 receipt: 'TRX-' + String(Math.floor(Math.random() * 90000000) + 10000000),
                 time: now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }),
@@ -356,17 +355,23 @@ async function verifyPin() {
             }],
             lastFeeDate: Date.now()
         });
+
+        // نمایش کارت
         document.getElementById('cardNumberDisplay').textContent = '•••• •••• •••• ' + String(data.cardNumber || '0000').slice(-4);
         document.getElementById('cardHolder').textContent = (data.accountName || 'Employee').toUpperCase();
-        document.getElementById('balanceDisplay').textContent = '€' + newRem.toLocaleString('en-US');
+        
+        // این همون Account Balance هست که الان کم شده
+        document.getElementById('balanceDisplay').textContent = newBalStr;
+        
         document.getElementById('bankCard').classList.add('show');
+
+        // لیست اطلاعات
         document.getElementById('infoContent').innerHTML = `
             <div>🌐 Status <span>${data.cardStatus || data.status || 'Online'}</span></div>
             <div>🏛️ Name Bank <span>${data.nameBank || 'COMMERZBANK'}</span></div>
             <div>👤 Account Name <span>${data.accountName || '-'}</span></div>
             <div>💳 Card Number <span>${data.cardNumber || '-'}</span></div>
-            <div>💰 Account Balance <span>${data.accountBalance || '€' + newBal.toLocaleString('en-US')}</span></div>
-            <div>💰 Remainder Balance <span>${newRem.toLocaleString('en-US')}</span></div>
+            <div>💰 Account Balance <span>${newBalStr}</span></div>
             <div>🔑 Security Key <span>${data.securityKey || '-'}</span></div>
             <div>📍 Zip Code <span>${data.zipCode || '-'}</span></div>
             <div>🔒 Cvv2 <span>${data.cvv2 || '-'}</span></div>
@@ -374,12 +379,16 @@ async function verifyPin() {
             <div>📞 Phone <span>${data.phone || '-'}</span></div>
             <div>🆔 Employee ID <span>${currentEmpId || '-'}</span></div>
         `;
+        
         document.getElementById('fullInfo').classList.add('show');
         document.getElementById('feeNotice').classList.add('show');
         setTimeout(() => document.getElementById('feeNotice').classList.remove('show'), 4000);
-        document.getElementById('notifBalance').textContent = '€' + newRem;
+        
+        // نمایش نوتیفیکیشن پایین (موجودی جدید)
+        document.getElementById('notifBalance').textContent = newBalStr;
         document.getElementById('notification').classList.add('show');
         setTimeout(() => document.getElementById('notification').classList.remove('show'), 5000);
+        
         if ('vibrate' in navigator) navigator.vibrate([200, 100, 200]);
         updateStatus('✅ Access Granted', '#4caf50');
     } catch (err) { updateStatus('❌ Error', '#f44336'); }
@@ -424,10 +433,5 @@ async function startReading() {
 updateStatus('🔒 Ready to Scan', '#ffffff');
 </script>
 
-<script>
-    if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.register('sw.js');
-    }
-</script>
 </body>
 </html>
