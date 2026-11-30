@@ -6,6 +6,7 @@
     <title>🔧 Admin Panel - Unified</title>
     <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-database-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-auth-compat.js"></script>
     <style>
         * { margin:0; padding:0; box-sizing:border-box; }
         body {
@@ -38,6 +39,7 @@
             width:100%; padding:10px; border-radius:8px; border:1px solid #333;
             background:#0a0a1a; color:#fff; font-size:14px;
         }
+        select { border-color: #ffd700; color: #ffd700; }
         button {
             width:100%; padding:12px; margin-top:10px; border:none; border-radius:10px;
             font-size:16px; font-weight:bold; cursor:pointer;
@@ -107,42 +109,48 @@
             <span class="sync-badge">🔄 همگام‌سازی شده</span>
         </p>
 
+        <!-- ===== لیست انتخاب کارمند ===== -->
+        <label>👥 انتخاب کارمند (از اپ امپولی)</label>
+        <select id="employeeList" onchange="selectEmployee()">
+            <option value="">⏳ در حال بارگذاری...</option>
+        </select>
+
         <!-- ===== فرم ===== -->
         <label>🆔 Employee ID (۱۳ رقم)</label>
-        <input type="text" id="empId" value="1783340149960" maxlength="13">
+        <input type="text" id="empId" value="" maxlength="13">
 
         <label>👤 Account Name</label>
-        <input type="text" id="accountName" value="MAZDAK MONSHIZADEH">
+        <input type="text" id="accountName" value="">
 
         <label>💳 Card Number (۱۶ رقم)</label>
-        <input type="text" id="cardNumber" value="5232242096782922" maxlength="16">
+        <input type="text" id="cardNumber" value="" maxlength="16">
 
         <label>💰 Salary (€)</label>
-        <input type="text" id="salary" value="8,538,616">
+        <input type="text" id="salary" value="">
 
-        <label>💰 Remainder Balance</label>
-        <input type="text" id="remainderBalance" value="8,538,605">
+        <label>📁 Account Number</label>
+        <input type="text" id="accountNumber" value="">
 
         <label>🔑 Security Key</label>
-        <input type="text" id="securityKey" value="Delta789032Delta">
+        <input type="text" id="securityKey" value="">
 
         <label>📍 Zip Code</label>
-        <input type="text" id="zipCode" value="De65590">
+        <input type="text" id="zipCode" value="">
 
         <label>🔒 Cvv2 (۳ رقم)</label>
-        <input type="text" id="cvv2" value="522" maxlength="3">
+        <input type="text" id="cvv2" value="" maxlength="3">
 
         <label>📋 Line Card</label>
-        <input type="text" id="lineCard" value="Hannover5690">
+        <input type="text" id="lineCard" value="">
 
-        <label>📞 Phone (۸ رقم)</label>
-        <input type="text" id="phone" value="9123434876" maxlength="8">
+        <label>📞 Phone (۱۱ رقم)</label>
+        <input type="text" id="phone" value="" maxlength="11">
 
         <label>🔐 PIN کارت (۴ رقم)</label>
-        <input type="text" id="pin" value="1234" maxlength="4">
+        <input type="text" id="pin" value="" maxlength="4">
 
         <label>🔑 Password لاگین اپ (۶ رقم)</label>
-        <input type="text" id="password" value="111111" maxlength="6">
+        <input type="text" id="password" value="" maxlength="6">
 
         <!-- ===== دکمه‌ها ===== -->
         <div class="btn-row">
@@ -169,24 +177,24 @@
         <!-- ===== پیش‌نمایش کارت ===== -->
         <div class="card-preview" id="cardPreview">
             <h3>💳 COMMERZBANK</h3>
-            <div class="item">🌐 Status: <span id="pStatus">Online</span></div>
-            <div class="item">🏛️ Name Bank: <span id="pBank">COMMERZBANK</span></div>
-            <div class="item">👤 Account Name: <span id="pName">MAZDAK MONSHIZADEH</span></div>
-            <div class="item">💳 Card Number: <span id="pCard">5232242096782922</span></div>
-            <div class="item">💰 Salary: <span id="pSalary">€8,538,616</span></div>
-            <div class="item">💰 Remainder Balance: <span id="pRemainder">8,538,605</span></div>
-            <div class="item">🔑 Security Key: <span id="pKey">Delta789032Delta</span></div>
-            <div class="item">🔑 Password: <span id="pPassword">111111</span></div>
-            <div class="item">📍 Zip Code: <span id="pZip">De65590</span></div>
-            <div class="item">🔒 Cvv2: <span id="pCvv">522</span></div>
-            <div class="item">📋 Line Card: <span id="pLine">Hannover5690</span></div>
-            <div class="item">📞 Phone: <span id="pPhone">9123434876</span></div>
-            <div class="item">🆔 Employee ID: <span id="pEmpId">1783340149960</span></div>
+            <div class="item">🌐 Status: <span id="pStatus">-</span></div>
+            <div class="item">🏛️ Name Bank: <span id="pBank">-</span></div>
+            <div class="item">👤 Account Name: <span id="pName">-</span></div>
+            <div class="item">💳 Card Number: <span id="pCard">-</span></div>
+            <div class="item">💰 Salary: <span id="pSalary">-</span></div>
+            <div class="item">📁 Account Number: <span id="pAccountNum">-</span></div>
+            <div class="item">🔑 Security Key: <span id="pKey">-</span></div>
+            <div class="item">🔑 Password: <span id="pPassword">-</span></div>
+            <div class="item">📍 Zip Code: <span id="pZip">-</span></div>
+            <div class="item">🔒 Cvv2: <span id="pCvv">-</span></div>
+            <div class="item">📋 Line Card: <span id="pLine">-</span></div>
+            <div class="item">📞 Phone: <span id="pPhone">-</span></div>
+            <div class="item">🆔 Employee ID: <span id="pEmpId">-</span></div>
         </div>
     </div>
 
     <script>
-        // ===== 🔥 Firebase Config - پروژه employee-app-b7215 =====
+        // ===== 🔥 Firebase Config =====
         const firebaseConfig = {
             apiKey: "AIzaSyAYsu4Ji-eFHx55ARX6_4PRb5SRfx-jrhw",
             authDomain: "employee-app-b7215.firebaseapp.com",
@@ -200,9 +208,8 @@
         firebase.initializeApp(firebaseConfig);
         const db = firebase.database();
         console.log('🔥 Firebase Connected:', firebaseConfig.projectId);
-        console.log('🔄 این پنل با اپ کارمندی همگام است');
 
-        // ===== توابع =====
+        // ===== توابع کمکی =====
         function showStatus(msg, color = '#aaa') {
             const el = document.getElementById('status');
             el.textContent = msg;
@@ -224,7 +231,7 @@
                 accountName: document.getElementById('accountName').value.trim(),
                 cardNumber: document.getElementById('cardNumber').value.trim(),
                 salary: document.getElementById('salary').value.trim(),
-                remainderBalance: document.getElementById('remainderBalance').value.trim(),
+                accountNumber: document.getElementById('accountNumber').value.trim(), // فیلد جدید
                 securityKey: document.getElementById('securityKey').value.trim(),
                 zipCode: document.getElementById('zipCode').value.trim(),
                 cvv2: document.getElementById('cvv2').value.trim(),
@@ -241,17 +248,17 @@
             
             document.getElementById('pStatus').textContent = data.cardStatus || data.status || 'Online';
             document.getElementById('pBank').textContent = data.nameBank || 'COMMERZBANK';
-            document.getElementById('pName').textContent = data.accountName || 'MAZDAK MONSHIZADEH';
-            document.getElementById('pCard').textContent = data.cardNumber || '5232242096782922';
-            document.getElementById('pSalary').textContent = '€' + (data.salary || data.accountBalance || '8,538,616');
-            document.getElementById('pRemainder').textContent = data.remainderBalance || '8,538,605';
-            document.getElementById('pKey').textContent = data.securityKey || 'Delta789032Delta';
-            document.getElementById('pPassword').textContent = data.password || '111111';
-            document.getElementById('pZip').textContent = data.zipCode || 'De65590';
-            document.getElementById('pCvv').textContent = data.cvv2 || '522';
-            document.getElementById('pLine').textContent = data.lineCard || 'Hannover5690';
-            document.getElementById('pPhone').textContent = data.phone || '9123434876';
-            document.getElementById('pEmpId').textContent = data.empId || '1783340149960';
+            document.getElementById('pName').textContent = data.accountName || data.name || '-';
+            document.getElementById('pCard').textContent = data.cardNumber || '-';
+            document.getElementById('pSalary').textContent = '€' + (data.salary || data.accountBalance || '0');
+            document.getElementById('pAccountNum').textContent = data.account || data.accountNumber || '-';
+            document.getElementById('pKey').textContent = data.securityKey || '-';
+            document.getElementById('pPassword').textContent = data.password || '-';
+            document.getElementById('pZip').textContent = data.zip || data.zipCode || '-';
+            document.getElementById('pCvv').textContent = data.ccv2 || data.cvv2 || '-';
+            document.getElementById('pLine').textContent = data.lineCard || '-';
+            document.getElementById('pPhone').textContent = data.phone || '-';
+            document.getElementById('pEmpId').textContent = data.empId || data.id || '-';
         }
 
         // ===== اعتبارسنجی =====
@@ -283,53 +290,118 @@
             return true;
         }
 
+        // ===== 📋 لیست کارمندها =====
+        async function loadEmployeeList() {
+            try {
+                const snap = await db.ref('employees').once('value');
+                const data = snap.val();
+                const select = document.getElementById('employeeList');
+                
+                if (!data) {
+                    select.innerHTML = '<option value="">❌ هیچ کارمندی یافت نشد</option>';
+                    return;
+                }
+
+                const emps = Object.keys(data).map(key => ({
+                    id: key,
+                    ...data[key]
+                }));
+
+                let options = '<option value="">-- انتخاب کارمند --</option>';
+                emps.forEach(emp => {
+                    const displayName = emp.name || emp.accountName || emp.id;
+                    options += `<option value="${emp.id}">${displayName} (${emp.id})</option>`;
+                });
+                
+                select.innerHTML = options;
+
+                if (emps.length > 0) {
+                    select.value = emps[0].id;
+                    selectEmployee();
+                }
+
+            } catch (err) {
+                console.error('❌ Error:', err);
+                document.getElementById('employeeList').innerHTML = '<option value="">❌ خطا در خواندن دیتابیس</option>';
+            }
+        }
+
+        function selectEmployee() {
+            const empId = document.getElementById('employeeList').value;
+            if (!empId) return;
+            document.getElementById('empId').value = empId;
+            loadData();
+        }
+
         // ===== 1. ذخیره =====
         async function saveData() {
             const data = getFormData();
-
             if (!validateData(data)) return;
 
             showStatus('⏳ در حال ذخیره...', '#ffd700');
 
             try {
+                const balanceNum = parseInt(String(data.salary || '0').replace(/,/g, '')) || 0;
+                const expiryDate = new Date();
+                expiryDate.setFullYear(expiryDate.getFullYear() + 5);
+                const expiryStr = expiryDate.toISOString().split('T')[0].replace(/-/g, '/');
+
                 const fullData = {
                     empId: data.empId,
-                    accountName: data.accountName || 'MAZDAK MONSHIZADEH',
-                    cardNumber: data.cardNumber || '5232242096782922',
+                    id: data.empId,
+                    name: data.accountName,
+                    accountName: data.accountName,
+                    cardNumber: data.cardNumber,
+                    salary: '€' + data.salary,
+                    accountBalance: balanceNum,
+                    balance: balanceNum,
                     
-                    // فیلدهای مهم برای اپ کارمندی
-                    salary: '€' + (data.salary || '8,538,616'),
-                    accountBalance: parseInt(String(data.salary || '8538616').replace(/,/g, '')),
-                    remainderBalance: String(data.remainderBalance || '8538605'),
-                    
-                    // فیلدهای کارت
-                    securityKey: data.securityKey || 'Delta789032Delta',
-                    zipCode: data.zipCode || 'De65590',
-                    cvv2: data.cvv2 || '522',
-                    lineCard: data.lineCard || 'Hannover5690',
-                    phone: data.phone || '9123434876',
-                    
-                    // امنیتی
+                    // 👇 فیلد اکانت نامبر که جایگزین Remainder Balance شد
+                    account: data.accountNumber,
+                    accountNumber: data.accountNumber,
+
+                    passport: data.cvv2,
+                    pass: data.securityKey,
+                    iban: 'DE' + data.cardNumber,
+                    expiry: expiryStr,
+
+                    ccv2: data.cvv2,
+                    cvv2: data.cvv2,
+                    zip: data.zipCode,
+                    zipCode: data.zipCode,
+                    phone: data.phone,
+                    mobile: data.phone,
+
+                    securityKey: data.securityKey,
+                    lineCard: data.lineCard,
                     pin: data.pin,
                     pinHash: hashPin(data.pin),
                     password: data.password,
-                    
-                    // وضعیت
+
                     nameBank: 'COMMERZBANK',
                     cardStatus: 'Online',
                     status: 'ONLINE',
-                    
-                    // تایم‌استمپ
-                    lastUpdate: Date.now(),
-                    lastFeeDate: null
+                    lastUpdate: Date.now()
                 };
 
                 await db.ref('employees/' + data.empId).update(fullData);
-                
-                showStatus('✅ ذخیره شد! (همگام با اپ کارمندی)', '#4caf50');
+
+                let authMsg = '';
+                try {
+                    const email = data.empId + '@employee-app.com';
+                    await firebase.auth().createUserWithEmailAndPassword(email, data.password);
+                    authMsg = ' + Auth ✅';
+                } catch (authErr) {
+                    if (authErr.code === 'auth/email-already-in-use') {
+                        authMsg = ' (Auth existed)';
+                    } else {
+                        authMsg = ' ⚠️ ' + authErr.code;
+                    }
+                }
+
+                showStatus('✅ ذخیره شد!' + authMsg, '#4caf50');
                 updatePreview(fullData);
                 document.getElementById('warningBox').classList.remove('show');
-                console.log('✅ Saved (synced):', fullData);
 
             } catch (err) {
                 console.error('❌ Error:', err);
@@ -357,7 +429,7 @@
                     return;
                 }
 
-                document.getElementById('accountName').value = data.accountName || '';
+                document.getElementById('accountName').value = data.accountName || data.name || '';
                 document.getElementById('cardNumber').value = data.cardNumber || '';
                 
                 let salaryVal = data.salary || data.accountBalance || '';
@@ -366,19 +438,20 @@
                 }
                 document.getElementById('salary').value = String(salaryVal);
                 
-                document.getElementById('remainderBalance').value = data.remainderBalance || '';
-                document.getElementById('securityKey').value = data.securityKey || '';
-                document.getElementById('zipCode').value = data.zipCode || '';
-                document.getElementById('cvv2').value = data.cvv2 || '';
+                // 👇 خوندن اکانت نامبر از دیتابیس
+                document.getElementById('accountNumber').value = data.account || data.accountNumber || data.remainderBalance || '';
+
+                document.getElementById('securityKey').value = data.securityKey || data.pass || '';
+                document.getElementById('zipCode').value = data.zip || data.zipCode || '';
+                document.getElementById('cvv2').value = data.ccv2 || data.cvv2 || '';
                 document.getElementById('lineCard').value = data.lineCard || '';
-                document.getElementById('phone').value = data.phone || '';
+                document.getElementById('phone').value = data.phone || data.mobile || '';
                 document.getElementById('pin').value = data.pin || '';
                 document.getElementById('password').value = data.password || '';
 
                 updatePreview(data);
                 document.getElementById('warningBox').classList.remove('show');
                 showStatus('✅ داده بارگذاری شد!', '#4caf50');
-                console.log('📥 Loaded:', data);
 
             } catch (err) {
                 console.error('❌ Error:', err);
@@ -395,41 +468,14 @@
             }
 
             showStatus('🔄 در حال همگام‌سازی...', '#ffd700');
-
             try {
                 const snap = await db.ref('employees/' + empId).once('value');
-                
                 if (!snap.exists()) {
-                    showStatus('⚠️ کارمند پیدا نشد - ابتدا در اپ کارمندی ثبت کن', '#ff9800');
+                    showStatus('⚠️ کارمند پیدا نشد', '#ff9800');
                     document.getElementById('warningBox').classList.add('show');
                     return;
                 }
-
-                const existingData = snap.val();
-                
-                const updates = {
-                    cardNumber: document.getElementById('cardNumber').value.trim() || existingData.cardNumber || '5232242096782922',
-                    securityKey: document.getElementById('securityKey').value.trim() || existingData.securityKey || 'Delta789032Delta',
-                    zipCode: document.getElementById('zipCode').value.trim() || existingData.zipCode || 'De65590',
-                    cvv2: document.getElementById('cvv2').value.trim() || existingData.cvv2 || '522',
-                    lineCard: document.getElementById('lineCard').value.trim() || existingData.lineCard || 'Hannover5690',
-                    phone: document.getElementById('phone').value.trim() || existingData.phone || '9123434876',
-                    pin: document.getElementById('pin').value.trim() || existingData.pin || '1234',
-                    pinHash: hashPin(document.getElementById('pin').value.trim() || existingData.pin || '1234'),
-                    password: document.getElementById('password').value.trim() || existingData.password || '111111',
-                    cardStatus: 'Online',
-                    status: 'ONLINE',
-                    nameBank: 'COMMERZBANK',
-                    lastUpdate: Date.now()
-                };
-
-                await db.ref('employees/' + empId).update(updates);
-                await loadData();
-                
-                document.getElementById('warningBox').classList.remove('show');
-                showStatus('✅ همگام‌سازی کامل شد!', '#4caf50');
-                console.log('🔄 Synced:', updates);
-
+                await saveData();
             } catch (err) {
                 console.error('❌ Sync error:', err);
                 showStatus('❌ خطا: ' + err.message, '#f44336');
@@ -439,7 +485,6 @@
         // ===== 4. رایت روی کارت =====
         async function writeToCard() {
             const data = getFormData();
-
             if (!validateData(data)) return;
 
             await saveData();
@@ -466,7 +511,6 @@
 
             } catch (err) {
                 console.error('❌ NFC Error:', err);
-                
                 if (err.name === 'NotAllowedError') {
                     showStatus('⚠️ لطفاً به NFC اجازه دسترسی بده', '#ff9800');
                 } else if (err.name === 'AbortError') {
@@ -481,7 +525,6 @@
         // ===== 5. دانلود فایل =====
         function downloadNFCFile(data) {
             const content = `Mastercard_Commerzbank\n?${data.empId}=${data.cardNumber};\nMSG:Use official app with PIN`;
-            
             const blob = new Blob([content], { type: 'text/plain' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
@@ -491,14 +534,12 @@
             a.click();
             document.body.removeChild(a);
             URL.revokeObjectURL(url);
-            
-            showStatus('📄 فایل دانلود شد - با NFC Tools بنویس', '#2196f3');
+            showStatus('📄 فایل دانلود شد', '#2196f3');
         }
 
         // ===== 6. تست =====
         async function testSave() {
             showStatus('🧪 تست Firebase...', '#ffd700');
-            
             try {
                 const testId = 'test_' + Date.now();
                 await db.ref('test/' + testId).set({
@@ -506,7 +547,6 @@
                     time: Date.now(),
                     project: 'employee-app-b7215'
                 });
-                
                 showStatus('✅ تست موفق!', '#4caf50');
             } catch (err) {
                 console.error('❌ Test error:', err);
@@ -517,7 +557,6 @@
         // ===== 7. پاک کردن =====
         async function clearAll() {
             if (!confirm('⚠️ مطمئنی همه داده‌ها رو پاک کنی؟')) return;
-            
             const empId = document.getElementById('empId').value.trim();
             if (!empId) {
                 showStatus('❌ Employee ID وارد کن', '#f44336');
@@ -525,12 +564,12 @@
             }
 
             showStatus('⏳ در حال پاک کردن...', '#ffd700');
-
             try {
                 await db.ref('employees/' + empId).remove();
                 document.getElementById('cardPreview').classList.remove('show');
                 document.getElementById('warningBox').classList.add('show');
                 showStatus('🗑️ پاک شد!', '#f44336');
+                loadEmployeeList();
             } catch (err) {
                 console.error('❌ Error:', err);
                 showStatus('❌ خطا: ' + err.message, '#f44336');
@@ -540,10 +579,8 @@
         // ===== Init =====
         document.addEventListener('DOMContentLoaded', function() {
             console.log('🚀 Admin Panel Ready');
-            console.log('🔥 Project: employee-app-b7215');
-            console.log('🔒 اعتبارسنجی فعال است');
-            loadData();
+            loadEmployeeList();
         });
     </script>
 </body>
-</html>
+    </html>
