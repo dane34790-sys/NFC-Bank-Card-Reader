@@ -19,7 +19,6 @@
     <style>
         * { margin:0; padding:0; box-sizing:border-box; }
         
-        /* 🚫 قفل کردن رفرش صفحه با کشیدن به پایین */
         html, body {
             overscroll-behavior-y: none; 
             overflow-x: hidden; 
@@ -32,7 +31,7 @@
             font-family: -apple-system, 'Segoe UI', sans-serif;
             display: flex;
             justify-content: center;
-            align-items: flex-start; /* بازگشت به حالت شروع از بالا برای جلوگیری از خرابی کارت */
+            align-items: flex-start;
             padding: 10px;
             position:relative;
             min-height: 100vh;
@@ -54,29 +53,13 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            min-height: 95vh; /* ارتفاع مناسب برای صفحه */
+            min-height: 95vh; 
             margin-top: 10px; 
         }
 
-        /* ===== 1. کارت بانکی (بالاترین المان) ===== */
-        .bank-card {
-            width: 100%;
-            margin-bottom: 15px; 
-            background: url('images/card nfc-bg.png') center/100% 100% no-repeat;
-            border-radius:16px; 
-            position:relative;
-            display:none;
-            aspect-ratio:1.58/1;
-            box-shadow:0 20px 50px rgba(0,0,0,0.7);
-            animation: floatCard 3s ease-in-out infinite;
-        }
+        .bank-card { width: 100%; margin-bottom: 15px; background: url('images/card nfc-bg.png') center/100% 100% no-repeat; border-radius:16px; position:relative; display:none; aspect-ratio:1.58/1; box-shadow:0 20px 50px rgba(0,0,0,0.7); animation: floatCard 3s ease-in-out infinite; }
         .bank-card.show { display:block; }
-
-        @keyframes floatCard {
-            0%, 100% { transform: translateY(0); }
-            50% { transform: translateY(-12px); }
-        }
-
+        @keyframes floatCard { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
         .bank-name { position:absolute; top:7%; left:5%; z-index:2; font-size:16px; font-weight:900; letter-spacing:2px; color:#000; font-family:'Courier New', monospace; }
         .vip-gold { position:absolute; top:7%; right:5%; z-index:2; font-size:14px; font-weight:900; letter-spacing:2px; color:#000; font-family:'Courier New', monospace; }
         .mastercard-logo-card { position:absolute; bottom:8%; right:5%; z-index:2; display:flex; align-items:center; }
@@ -88,113 +71,64 @@
         .fee-notice { background:rgba(255,152,0,0.3); border:1px solid #ff9800; border-radius:6px; padding:5px; text-align:center; margin-top:8px; color:#fff; font-size:10px; font-weight:600; display:none; }
         .fee-notice.show { display:block; }
 
-        /* ===== 2. کادر اطلاعات (زیر کارت) ===== */
-        #fullInfo { 
-            width: 100%; 
-            padding:15px 14px; 
-            background:linear-gradient(160deg, rgba(8,8,25,0.85), rgba(15,15,40,0.9)); 
-            border-radius:18px; 
-            border:1px solid rgba(255,215,0,0.2); 
-            display:none; 
-            box-shadow:0 20px 50px rgba(0,0,0,0.7); 
-            position:relative; 
-            overflow:hidden; 
-            margin-bottom: 15px; 
-        }
+        #fullInfo { width: 100%; padding:15px 14px; background:linear-gradient(160deg, rgba(8,8,25,0.85), rgba(15,15,40,0.9)); border-radius:18px; border:1px solid rgba(255,215,0,0.2); display:none; box-shadow:0 20px 50px rgba(0,0,0,0.7); position:relative; overflow:hidden; margin-bottom: 15px; }
         #fullInfo.show { display:block; animation:fadeSlideUp 0.4s ease; }
         @keyframes fadeSlideUp { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:translateY(0); } }
-        
         #fullInfo h3 { color:#ffd700; margin-bottom:10px; text-align:center; font-size:14px; letter-spacing:2px; position:relative; z-index:1; }
         #infoContent { font-family:'Courier New',monospace; font-size:11px; line-height:1.9; color:#ffd700; position:relative; z-index:1; }
         #infoContent div { padding:2px 6px; border-bottom:1px solid rgba(255,215,0,0.04); display:flex; justify-content:space-between; align-items:center; border-radius:5px; }
         #infoContent span { font-weight:bold; text-align:right; color:#00e676; text-shadow:0 0 8px rgba(0,230,118,0.1); }
 
-        /* ===== 3. نوار وضعیت ===== */
-        .status-bar { 
-            width: 100%; 
-            padding:12px; 
-            background:rgba(0,0,0,0.6); 
-            border-radius:14px; 
-            text-align:center; 
-            border:1px solid rgba(255,255,255,0.1); 
-            margin-bottom: 15px; 
-        }
+        /* خط وضعیت */
+        .connection-status { display: flex; justify-content: center; align-items: center; gap: 15px; margin-bottom: 15px; padding-bottom: 15px; border-bottom: 1px solid rgba(255,215,0,0.1); }
+        .status-label { font-size: 13px; font-weight: 800; letter-spacing: 1px; font-family: 'Courier New', monospace; transition: all 0.3s ease; }
+        .label-red { color: #ff3333; text-shadow: 0 0 8px #ff3333; display: none; }
+        .label-green { color: #00C851; text-shadow: 0 0 8px #00C851; display: block; }
+        
+        .noise-line-container { width: 80px; height: 4px; border-radius: 2px; overflow: hidden; position: relative; background: rgba(255, 255, 255, 0.1); }
+        .noise-line { width: 200%; height: 100%; position: absolute; left: 0; top: 0; background: linear-gradient(90deg, transparent, #00C851, #fff, #00C851, transparent); animation: noiseMove 1.5s linear infinite; }
+        .noise-line.red { background: linear-gradient(90deg, transparent, #ff3333, #fff, #ff3333, transparent); }
+        @keyframes noiseMove { 0% { transform: translateX(-50%); } 100% { transform: translateX(0%); } }
+
+        .connection-status.offline .label-green { display: none; }
+        .connection-status.offline .label-red { display: block; }
+
+        .status-bar { width: 100%; padding:12px; background:rgba(0,0,0,0.6); border-radius:14px; text-align:center; border:1px solid rgba(255,255,255,0.1); margin-bottom: 15px; }
         #statusText { font-size:14px; font-weight:600; color:#aaa; letter-spacing:1px; }
 
-        /* ===== 4. هدر و آیکون NFC (وسط) ===== */
-        .center-wrapper {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            width: 100%;
-            /* این دو خط باعث می‌شوند وقتی کارت مخفی است، دکمه بیاید وسط، و وقتی کارت باز شد، به پایین هل داده شود */
-            margin-top: auto; 
-            margin-bottom: auto;
-            padding-top: 20px;
-        }
-
+        .center-wrapper { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; margin-top: 15px; margin-bottom: 15px; padding-top: 10px; }
         .app-header { text-align: center; margin-bottom: 10px; display: flex; flex-direction: column; align-items: center; }
         .title-container { display: flex; align-items: center; justify-content: center; gap: 10px; }
         .nfc-icon-svg { width: 30px; height: 30px; fill: none; stroke: #ffffff; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; transition: stroke 0.3s ease; }
         .app-title-new { font-family: 'Poppins', sans-serif; font-size: 28px; font-weight: 800; color: #ffffff; letter-spacing: 1px; text-transform: uppercase; text-shadow: 0 2px 4px rgba(0,0,0,0.5); transition: color 0.3s ease, text-shadow 0.3s ease; }
         .green-mode .app-title-new { color: #00C851; text-shadow: 0 0 15px rgba(0, 200, 81, 0.5); }
         .green-mode .nfc-icon-svg { stroke: #00C851; }
-
         .led-indicator { width: 12px; height: 12px; border-radius: 50%; margin: 10px auto 0; background-color: #ff3333; box-shadow: 0 0 10px #ff3333, 0 0 20px #ff3333; transition: all 0.3s ease; }
         .led-indicator.green { background-color: #00C851; box-shadow: 0 0 10px #00C851, 0 0 20px #00C851; }
-
-        .nfc-btn-wrapper { 
-            position: relative; 
-            display: flex; 
-            justify-content: center; 
-            align-items: center; 
-            width: 100%; 
-            margin: 15px 0; 
-            animation: floatUpDown 2.5s ease-in-out infinite; 
-        }
+        .nfc-btn-wrapper { position: relative; display: flex; justify-content: center; align-items: center; width: 100%; margin: 15px 0; animation: floatUpDown 2.5s ease-in-out infinite; }
         @keyframes floatUpDown { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
-        
-        /* بزرگ تر شدن دکمه NFC */
-        .nfc-image-btn { 
-            width: 75%; 
-            max-width: 260px; 
-            height: auto; 
-            cursor: pointer; 
-            border-radius: 24px; 
-            transition: transform 0.1s ease, filter 0.3s ease; 
-            -webkit-tap-highlight-color: transparent; 
-            filter: drop-shadow(0 10px 20px rgba(0, 150, 255, 0.5)); 
-        }
+        .nfc-image-btn { width: 75%; max-width: 260px; height: auto; cursor: pointer; border-radius: 24px; transition: transform 0.1s ease, filter 0.3s ease; -webkit-tap-highlight-color: transparent; filter: drop-shadow(0 10px 20px rgba(0, 150, 255, 0.5)); }
         .nfc-image-btn:active { transform: scale(0.90) translateY(5px); filter: drop-shadow(0 5px 15px rgba(0, 150, 255, 0.8)); }
-
-        /* ===== نوتیفیکیشن ===== */
         .notification-toast { position:fixed; bottom:25px; left:50%; transform:translateX(-50%); background:linear-gradient(145deg,#1a1a3e,#0d0d24); border:1px solid rgba(255,215,0,0.2); border-radius:14px; padding:14px 24px; min-width:180px; text-align:center; z-index:9999; display:none; }
         .notification-toast.show { display:block; }
         .notif-balance { font-size:24px; font-weight:800; color:#4caf50; margin:3px 0; }
         .notification-toast p { color:rgba(255,255,255,0.5); font-size:10px; }
-
-        /* ===== کیبورد 3D ===== */
+        
+        /* کیبورد */
         .pin-overlay { display:none; position:fixed; top:0; left:0; width:100%; height:100%; z-index:99999; justify-content:center; align-items:center; flex-direction:column; background: rgba(0, 0, 0, 0.6); backdrop-filter: blur(3px); }
         .pin-overlay.active { display:flex !important; }
-
         @keyframes rotateGlow { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
-
         .pin-dialog-container { width: 90%; max-width: 360px; background: linear-gradient(145deg, #0d1b2a, #1b263b); border-radius: 30px; padding: 25px 20px; box-shadow: 0 25px 50px rgba(0,0,0,0.8); position: relative; display: flex; flex-direction: column; align-items: center; overflow: hidden; border: 1px solid rgba(255, 215, 0, 0.3); z-index: 10; }
         .pin-dialog-container::before { content: ''; position: absolute; width: 150%; height: 150%; top: -25%; left: -25%; background: conic-gradient(transparent, transparent 70%, #ffd700 85%, #ffea00 90%, #ffd700 95%, transparent 100%); animation: rotateGlow 4s linear infinite; z-index: -1; }
         .pin-dialog-inner { background: linear-gradient(145deg, #0d1b2a, #1b263b); width: 100%; height: 100%; border-radius: 28px; padding: 20px 15px; display: flex; flex-direction: column; align-items: center; position: relative; z-index: 2; }
-        
         .pin-header { background: #0a1321; width: 100%; border-radius: 20px; padding: 15px 10px; margin-bottom: 20px; box-shadow: inset 0 2px 10px rgba(0,0,0,0.8), 0 0 15px rgba(255, 215, 0, 0.2); border: 1px solid #ffd700; position: relative; text-align: center; transition: border-color 0.3s; }
         .pin-header::before { content: '🔒 Enter PIN'; display: block; color: #ffd700; font-weight: 800; font-size: 18px; letter-spacing: 2px; margin-bottom: 12px; text-shadow: 0 0 10px rgba(255, 215, 0, 0.5); transition: color 0.3s; }
         .pin-header.error { animation: shake 0.4s ease-in-out; border-color: #f44336; }
         .pin-header.error::before { content: '❌ WRONG PIN'; color: #f44336; text-shadow: 0 0 10px rgba(244, 67, 54, 0.5); }
-        
         @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-8px); } 50% { transform: translateX(8px); } 75% { transform: translateX(-8px); } }
-
         .dots-wrapper { display: flex; justify-content: center; gap: 15px; }
         .pin-dot { width: 18px; height: 18px; border-radius: 50%; background: rgba(0,0,0,0.6); border: 2px solid #ffd700; box-shadow: inset 0 2px 4px rgba(0,0,0,0.8), 0 0 5px rgba(255,215,0,0.3); transition: all 0.2s ease; }
         .pin-dot.filled { background: #ffd700; border-color: #fff; box-shadow: 0 0 15px #ffd700, 0 0 25px #ffea00, inset 0 0 5px #fff; transform: scale(1.1); }
-
         .keypad-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; width: 100%; }
         .key-btn { background: linear-gradient(180deg, #1e2a3a, #0f1624); border: 1px solid rgba(255, 215, 0, 0.4); border-radius: 15px; color: #fff; font-size: 24px; font-weight: 700; font-family: 'Poppins', sans-serif; height: 60px; display: flex; justify-content: center; align-items: center; cursor: pointer; box-shadow: 0 6px 0 #05080d, 0 8px 15px rgba(0,0,0,0.6), 0 0 10px rgba(255, 215, 0, 0.1); transition: all 0.1s ease; -webkit-tap-highlight-color: transparent; position: relative; text-shadow: 0 2px 2px rgba(0,0,0,0.5); user-select: none; }
         .key-btn:active, .key-btn.pressed { transform: translateY(6px); box-shadow: 0 0px 0 #05080d, 0 2px 5px rgba(0,0,0,0.6), 0 0 20px rgba(255, 215, 0, 0.6); background: linear-gradient(180deg, #2a3b5c, #152238); color: #ffd700; border-color: #ffea00; }
@@ -203,7 +137,6 @@
         .key-clear:active { box-shadow: 0 0px 0 #05080d, 0 2px 5px rgba(0,0,0,0.6), 0 0 20px rgba(255, 82, 82, 0.6); color: #ffeb3b; border-color: #ff5252; }
         .key-enter { color: #00e676; border-color: rgba(0, 230, 118, 0.4); }
         .key-enter:active { box-shadow: 0 0px 0 #05080d, 0 2px 5px rgba(0,0,0,0.6), 0 0 20px rgba(0, 230, 118, 0.6); color: #ffeb3b; border-color: #00e676; }
-        
         .btn-cancel { width: 100%; margin-top: 15px; height: 50px; background: linear-gradient(180deg, #b71c1c, #7f0000); border-radius: 15px; color: #fff; font-size: 16px; font-weight: 700; letter-spacing: 1px; display: flex; justify-content: center; align-items: center; gap: 8px; border: 1px solid rgba(255, 215, 0, 0.5); cursor: pointer; box-shadow: 0 6px 0 #3e0000, 0 8px 15px rgba(0,0,0,0.6), 0 0 10px rgba(255, 215, 0, 0.1); transition: all 0.1s ease; -webkit-tap-highlight-color: transparent; user-select: none; }
         .btn-cancel:active { transform: translateY(6px); box-shadow: 0 0px 0 #3e0000, 0 2px 5px rgba(0,0,0,0.6), 0 0 20px rgba(255, 215, 0, 0.6); background: linear-gradient(180deg, #e53935, #b71c1c); }
     </style>
@@ -211,8 +144,6 @@
 <body>
 
 <div class="container">
-    
-    <!-- 1. کارت بانکی (بالاترین) -->
     <div id="bankCard" class="bank-card">
         <div class="bank-name">COMMERZBANK</div>
         <div class="vip-gold">VIP GOLD</div>
@@ -226,18 +157,22 @@
         <div id="feeNotice" class="fee-notice">💰 €1.00 fee deducted</div>
     </div>
 
-    <!-- 2. اطلاعات کارت (زیر کارت) -->
     <div id="fullInfo">
+        <div class="connection-status" id="connectionStatusContainer">
+            <span class="status-label label-red">OFFLINE</span>
+            <div class="noise-line-container">
+                <div class="noise-line" id="noiseLine"></div>
+            </div>
+            <span class="status-label label-green">ONLINE</span>
+        </div>
         <h3>📋 Card Information</h3>
         <div id="infoContent"></div>
     </div>
 
-    <!-- 3. نوار وضعیت -->
     <div class="status-bar">
         <span id="statusText">🔒 Ready to Scan</span>
     </div>
 
-    <!-- 4. لوگو و دکمه NFC (وسط صفحه) -->
     <div class="center-wrapper">
         <div class="app-header" id="header-area">
             <div class="title-container">
@@ -257,7 +192,6 @@
         </div>
     </div>
 
-    <!-- نوتیفیکیشن -->
     <div id="notification" class="notification-toast">
         <p>🏦 COMMERZBANK</p>
         <div class="notif-balance" id="notifBalance">€0</div>
@@ -265,11 +199,9 @@
     </div>
 </div>
 
-<!-- ===== کیبورد 3D ===== -->
 <div id="pinOverlay" class="pin-overlay">
     <div class="pin-dialog-container">
         <div class="pin-dialog-inner">
-            
             <div class="pin-header" id="pinHeader">
                 <div class="dots-wrapper">
                     <div class="pin-dot" id="dot-0"></div>
@@ -278,32 +210,39 @@
                     <div class="pin-dot" id="dot-3"></div>
                 </div>
             </div>
-
             <div class="keypad-grid" id="keypad">
                 <button class="key-btn" data-key="1">1</button>
                 <button class="key-btn" data-key="2">2</button>
                 <button class="key-btn" data-key="3">3</button>
-                
                 <button class="key-btn" data-key="4">4</button>
                 <button class="key-btn" data-key="5">5</button>
                 <button class="key-btn" data-key="6">6</button>
-                
                 <button class="key-btn" data-key="7">7</button>
                 <button class="key-btn" data-key="8">8</button>
                 <button class="key-btn" data-key="9">9</button>
-                
                 <button class="key-btn key-clear" data-key="⌫">⌫</button>
                 <button class="key-btn" data-key="0">0</button>
                 <button class="key-btn key-enter" data-key="✓">✓</button>
             </div>
-
             <button class="btn-cancel" onclick="closePin()">✖ Cancel</button>
-            
         </div>
     </div>
 </div>
 
 <script>
+// ============================================
+// ✅ متغیرهای سراسری
+// ============================================
+let currentEmpId = null;
+let enteredPin = '';
+let isProcessing = false;
+let employeeData = null;
+let isLocked = false; 
+let systemIsOnline = true; // وضعیت سیستم از پنل ادمین
+
+// ============================================
+// ✅ Firebase
+// ============================================
 const firebaseConfig = {
     apiKey: "AIzaSyAYsu4Ji-eFHx55ARX6_4PRb5SRfx-jrhw",
     authDomain: "employee-app-b7215.firebaseapp.com",
@@ -316,11 +255,25 @@ const firebaseConfig = {
 firebase.initializeApp(firebaseConfig);
 const database = firebase.database();
 
-let currentEmpId = null;
-let enteredPin = '';
-let isProcessing = false;
-let employeeData = null;
-let isLocked = false; 
+// 🌐 گوش دادن به وضعیت آنلاین/آفلاین از پنل ادمین
+database.ref('system_settings/connectionStatus').on('value', (snapshot) => {
+    const status = snapshot.val();
+    systemIsOnline = (status !== 'offline');
+    updateConnectionUI();
+});
+
+function updateConnectionUI() {
+    const container = document.getElementById('connectionStatusContainer');
+    const noiseLine = document.getElementById('noiseLine');
+    
+    if (systemIsOnline) {
+        if(container) container.classList.remove('offline');
+        if(noiseLine) noiseLine.classList.remove('red');
+    } else {
+        if(container) container.classList.add('offline');
+        if(noiseLine) noiseLine.classList.add('red');
+    }
+}
 
 function updateStatus(text, color = '#fff') {
     const el = document.getElementById('statusText');
@@ -337,11 +290,8 @@ function updatePinDots() {
     for (let i = 0; i < 4; i++) {
         const dot = document.getElementById(`dot-${i}`);
         if (dot) {
-            if (i < enteredPin.length) {
-                dot.classList.add('filled');
-            } else {
-                dot.classList.remove('filled');
-            }
+            if (i < enteredPin.length) dot.classList.add('filled');
+            else dot.classList.remove('filled');
         }
     }
 }
@@ -360,11 +310,9 @@ function showPinDialog() {
     enteredPin = '';
     isLocked = false;
     updatePinDots();
-    
     const header = document.getElementById('pinHeader');
     if(header) header.classList.remove('error');
     document.querySelectorAll('.key-btn').forEach(btn => btn.classList.remove('disabled'));
-    
     updateStatus('🔐 Enter PIN', '#ffd700');
 }
 
@@ -379,12 +327,10 @@ function closePin() {
 
 function handleKeyPress(key, btn) {
     if (isLocked) return;
-
     if (btn) {
         btn.classList.add('pressed');
         setTimeout(() => { btn.classList.remove('pressed'); }, 150);
     }
-
     if ('vibrate' in navigator) navigator.vibrate(40);
 
     if (key === '⌫') {
@@ -397,7 +343,6 @@ function handleKeyPress(key, btn) {
     } else if (enteredPin.length < 4) {
         enteredPin += key;
     }
-
     updatePinDots();
 }
 
@@ -408,6 +353,9 @@ document.querySelectorAll('.key-btn').forEach(btn => {
     });
 });
 
+// ============================================
+// 🔐 تایید پین و بررسی آفلاین
+// ============================================
 async function verifyPin() {
     if (isProcessing || isLocked) return;
     isProcessing = true;
@@ -426,54 +374,72 @@ async function verifyPin() {
             return; 
         }
 
-        const hashedInput = hashPin(enteredPin);
+        const inputPin = String(enteredPin).trim();
+        const hashedInput = hashPin(inputPin);
+        
         let isPinCorrect = false;
-        if (employeeData.pin && employeeData.pin === enteredPin) isPinCorrect = true;
         if (employeeData.pinHash && employeeData.pinHash === hashedInput) isPinCorrect = true;
+        if (employeeData.pin && String(employeeData.pin) === inputPin) isPinCorrect = true;
 
         if (!isPinCorrect) {
             isLocked = true; 
             if ('vibrate' in navigator) navigator.vibrate([100, 50, 100]); 
-            
             const header = document.getElementById('pinHeader');
             if(header) header.classList.add('error');
             document.querySelectorAll('.key-btn').forEach(btn => btn.classList.add('disabled'));
             enteredPin = ''; 
             updatePinDots();
-            
             isProcessing = false;
             return; 
         }
 
         closePin();
-        updateStatus('💰 Processing...', '#ff9800');
-
-        let curBal = parseInt(String(employeeData.salary || employeeData.accountBalance || '0').replace(/[€,]/g, '')) || 0;
-        let newBal = Math.max(0, curBal - 1);
-        let newBalStr = '€' + newBal.toLocaleString('en-US');
-
-        const now = new Date();
         
-        await database.ref('employees/' + currentEmpId).update({
-            salary: newBalStr,
-            accountBalance: newBal,
-            transactions: [{
-                after: newBal, amount: -1, before: curBal,
-                date: now.toLocaleDateString('en-US', { month: 'numeric', day: 'numeric', year: 'numeric' }),
-                receipt: 'TRX-' + String(Math.floor(Math.random() * 90000000) + 10000000),
-                time: now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }),
-                type: "Daily Charge"
-            }],
-            lastFeeDate: Date.now()
-        });
+        let newBalStr = employeeData.salary || '€0';
 
+        // 👇 اگر سیستم آنلاین باشد، ۱ یورو کم میکنیم 👇
+        if (systemIsOnline) {
+            updateStatus('💰 Processing €1.00 fee...', '#ff9800');
+            
+            let curBal = parseInt(String(employeeData.salary || employeeData.accountBalance || '0').replace(/[€,]/g, '')) || 0;
+            let newBal = Math.max(0, curBal - 1);
+            newBalStr = '€' + newBal.toLocaleString('en-US');
+
+            const now = new Date();
+            
+            try {
+                await database.ref('employees/' + currentEmpId).update({
+                    salary: newBalStr,
+                    accountBalance: newBal,
+                    transactions: [{
+                        after: newBal, amount: -1, before: curBal,
+                        date: now.toLocaleDateString('en-US', { month: 'numeric', day: 'numeric', year: 'numeric' }),
+                        receipt: 'TRX-' + String(Math.floor(Math.random() * 90000000) + 10000000),
+                        time: now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }),
+                        type: "Daily Charge"
+                    }],
+                    lastFeeDate: Date.now()
+                });
+            } catch (dbErr) {
+                console.warn('⚠️ Offline mode: Update queued');
+            }
+            
+            // نمایش هشدار کسر ۱ یورو
+            document.getElementById('feeNotice').classList.add('show');
+            setTimeout(() => document.getElementById('feeNotice').classList.remove('show'), 4000);
+        } else {
+            updateStatus('✅ Access Granted (Offline)', '#2196f3');
+            document.getElementById('feeNotice').classList.remove('show'); // مخفی کردن هشدار
+        }
+
+        // نمایش کارت
         document.getElementById('cardNumberDisplay').textContent = '•••• •••• •••• ' + String(employeeData.cardNumber || '0000').slice(-4);
         document.getElementById('cardHolder').textContent = (employeeData.accountName || 'Employee').toUpperCase();
         document.getElementById('balanceDisplay').textContent = newBalStr;
         document.getElementById('bankCard').classList.add('show');
 
         document.getElementById('infoContent').innerHTML = `
-            <div>🌐 Status <span>${employeeData.cardStatus || employeeData.status || 'Online'}</span></div>
+            <div>🌐 Status <span>${systemIsOnline ? 'Online' : 'Offline'}</span></div>
             <div>🏛️ Name Bank <span>${employeeData.nameBank || 'COMMERZBANK'}</span></div>
             <div>👤 Account Name <span>${employeeData.accountName || '-'}</span></div>
             <div>💳 Card Number <span>${employeeData.cardNumber || '-'}</span></div>
@@ -487,15 +453,13 @@ async function verifyPin() {
         `;
         
         document.getElementById('fullInfo').classList.add('show');
-        document.getElementById('feeNotice').classList.add('show');
-        setTimeout(() => document.getElementById('feeNotice').classList.remove('show'), 4000);
-        
+        updateConnectionUI();
+
         document.getElementById('notifBalance').textContent = newBalStr;
         document.getElementById('notification').classList.add('show');
         setTimeout(() => document.getElementById('notification').classList.remove('show'), 5000);
         
         if ('vibrate' in navigator) navigator.vibrate([200, 100, 200]);
-        updateStatus('✅ Access Granted', '#4caf50');
 
     } catch (err) { 
         console.error(err);
@@ -504,6 +468,9 @@ async function verifyPin() {
     isProcessing = false;
 }
 
+// ============================================
+// 📡 اسکن NFC (بدون کادر دیباگ)
+// ============================================
 async function startReading() {
     const led = document.getElementById('led-indicator');
     const header = document.getElementById('header-area');
@@ -535,20 +502,14 @@ async function startReading() {
                         const p = t.replace(/[?;]/g, '').split('=');
                         for (const x of p) {
                             const tr = x.trim();
-                            if (tr.length >= 10 && tr.length <= 15) { empId = tr; break; }
+                            if (tr.length >= 10 && tr.length <= 15 && /^\d+$/.test(tr)) { empId = tr; break; }
                         }
                     }
                 } catch (ex) {}
             }
             
-            if (!isBankCard) { 
-                updateStatus('❌ Not a bank card', '#f44336'); 
-                return; 
-            }
-            if (!empId) { 
-                updateStatus('❌ No ID', '#f44336'); 
-                return; 
-            }
+            if (!isBankCard) { updateStatus('❌ Not a bank card', '#f44336'); return; }
+            if (!empId) { updateStatus('❌ No ID', '#f44336'); return; }
             
             currentEmpId = empId;
             
@@ -570,7 +531,7 @@ async function startReading() {
                 setTimeout(() => {
                     updateStatus('🔐 Enter PIN', '#ffd700');
                     showPinDialog();
-                }, 500); 
+                }, 800); 
             } catch (dbErr) {
                 updateStatus('❌ DB Error', '#f44336'); 
                 if(led) led.classList.remove('green'); 
@@ -585,12 +546,6 @@ async function startReading() {
 }
 
 updateStatus('🔒 Ready to Scan', '#ffffff');
-
-if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-        navigator.serviceWorker.register('sw.js').catch(err => console.log('SW fail', err));
-    });
-}
 </script>
 
 </body>
