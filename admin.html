@@ -9,42 +9,15 @@
     <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-auth-compat.js"></script>
     <style>
         * { margin:0; padding:0; box-sizing:border-box; }
-        body {
-            background: #0a0a1a;
-            color: #fff;
-            font-family: Arial, sans-serif;
-            padding: 20px;
-        }
-        .container {
-            max-width: 500px;
-            margin: 0 auto;
-            background: #1a1a3e;
-            padding: 25px;
-            border-radius: 20px;
-            border: 1px solid #ffd70033;
-        }
+        body { background: #0a0a1a; color: #fff; font-family: Arial, sans-serif; padding: 20px; }
+        .container { max-width: 500px; margin: 0 auto; background: #1a1a3e; padding: 25px; border-radius: 20px; border: 1px solid #ffd70033; }
         h1 { color: #ffd700; text-align:center; margin-bottom:5px; }
         .subtitle { color:#4caf50; font-size:11px; text-align:center; margin-bottom:20px; }
-        .sync-badge {
-            display: inline-block;
-            background: rgba(76,175,80,0.15);
-            color: #4caf50;
-            padding: 3px 10px;
-            border-radius: 12px;
-            font-size: 10px;
-            border: 1px solid rgba(76,175,80,0.3);
-        }
+        .sync-badge { display: inline-block; background: rgba(76,175,80,0.15); color: #4caf50; padding: 3px 10px; border-radius: 12px; font-size: 10px; border: 1px solid rgba(76,175,80,0.3); }
         label { display:block; color:#ffd700; font-size:12px; margin-top:12px; margin-bottom:4px; }
-        input, select {
-            width:100%; padding:10px; border-radius:8px; border:1px solid #333;
-            background:#0a0a1a; color:#fff; font-size:14px;
-        }
+        input, select { width:100%; padding:10px; border-radius:8px; border:1px solid #333; background:#0a0a1a; color:#fff; font-size:14px; }
         select { border-color: #ffd700; color: #ffd700; }
-        button {
-            width:100%; padding:12px; margin-top:10px; border:none; border-radius:10px;
-            font-size:16px; font-weight:bold; cursor:pointer;
-            transition: all 0.2s;
-        }
+        button { width:100%; padding:12px; margin-top:10px; border:none; border-radius:10px; font-size:16px; font-weight:bold; cursor:pointer; transition: all 0.2s; }
         button:active { transform:scale(0.96); }
         .btn-save { background:#4caf50; color:#fff; }
         .btn-write { background:#ffd700; color:#000; }
@@ -52,70 +25,31 @@
         .btn-danger { background:#f44336; color:#fff; }
         .btn-load { background:#2196f3; color:#fff; }
         .btn-sync { background:#9c27b0; color:#fff; }
-        .status {
-            margin-top:15px; padding:10px; background:#00000044; border-radius:8px;
-            text-align:center; font-size:13px; color:#aaa;
-        }
+        .status { margin-top:15px; padding:10px; background:#00000044; border-radius:8px; text-align:center; font-size:13px; color:#aaa; }
         .row { display:flex; gap:10px; }
         .row input { flex:1; }
         .btn-row { display:flex; gap:10px; }
         .btn-row button { flex:1; }
-        .card-preview {
-            margin-top: 15px;
-            padding: 15px;
-            background: linear-gradient(145deg, #0d0d24, #1a1a3e);
-            border-radius: 15px;
-            border: 1px solid rgba(255,215,0,0.2);
-            display: none;
-        }
+        .card-preview { margin-top: 15px; padding: 15px; background: linear-gradient(145deg, #0d0d24, #1a1a3e); border-radius: 15px; border: 1px solid rgba(255,215,0,0.2); display: none; }
         .card-preview.show { display: block; }
         .card-preview h3 { color: #ffd700; text-align:center; margin-bottom:10px; }
-        .card-preview .item { 
-            padding: 4px 0; 
-            border-bottom: 1px solid rgba(255,255,255,0.05);
-            font-size: 13px;
-            color: #ccc;
-        }
+        .card-preview .item { padding: 4px 0; border-bottom: 1px solid rgba(255,255,255,0.05); font-size: 13px; color: #ccc; }
         .card-preview .item span { color: #4caf50; }
-        .warning-box {
-            background: rgba(255,152,0,0.15);
-            border: 1px solid #ff9800;
-            border-radius: 10px;
-            padding: 12px;
-            margin-top: 15px;
-            font-size: 12px;
-            color: #ff9800;
-            text-align: center;
-            display: none;
-        }
+        .warning-box { background: rgba(255,152,0,0.15); border: 1px solid #ff9800; border-radius: 10px; padding: 12px; margin-top: 15px; font-size: 12px; color: #ff9800; text-align: center; display: none; }
         .warning-box.show { display: block; }
-        .security-notice {
-            background: rgba(244,67,54,0.1);
-            border: 1px solid #f44336;
-            border-radius: 10px;
-            padding: 10px;
-            margin-top: 15px;
-            font-size: 11px;
-            color: #f44336;
-            text-align: center;
-        }
+        .security-notice { background: rgba(244,67,54,0.1); border: 1px solid #f44336; border-radius: 10px; padding: 10px; margin-top: 15px; font-size: 11px; color: #f44336; text-align: center; }
     </style>
 </head>
 <body>
     <div class="container">
         <h1>🔧 Admin Panel</h1>
-        <p class="subtitle">
-            ✅ پروژه: employee-app-b7215 
-            <span class="sync-badge">🔄 همگام‌سازی شده</span>
-        </p>
+        <p class="subtitle">✅ پروژه: employee-app-b7215 <span class="sync-badge">🔄 همگام‌سازی شده</span></p>
 
-        <!-- ===== لیست انتخاب کارمند ===== -->
         <label>👥 انتخاب کارمند (از اپ امپولی)</label>
         <select id="employeeList" onchange="selectEmployee()">
             <option value="">⏳ در حال بارگذاری...</option>
         </select>
 
-        <!-- ===== فرم ===== -->
         <label>🆔 Employee ID (۱۳ رقم)</label>
         <input type="text" id="empId" value="" maxlength="13">
 
@@ -147,12 +81,11 @@
         <input type="text" id="phone" value="" maxlength="11">
 
         <label>🔐 PIN کارت (۴ رقم)</label>
-        <input type="text" id="pin" value="" maxlength="4">
+        <input type="text" id="pin" value="" maxlength="4" inputmode="numeric" placeholder="مثلا 1234">
 
         <label>🔑 Password لاگین اپ (۶ رقم)</label>
         <input type="text" id="password" value="" maxlength="6">
 
-        <!-- ===== دکمه‌ها ===== -->
         <div class="btn-row">
             <button class="btn-save" onclick="saveData()">💾 ذخیره</button>
             <button class="btn-write" onclick="writeToCard()">📝 رایت روی کارت</button>
@@ -165,16 +98,9 @@
         <button class="btn-danger" onclick="clearAll()">🗑️ پاک کردن</button>
 
         <div class="status" id="status">⏳ آماده...</div>
+        <div class="warning-box" id="warningBox">⚠️ این Employee ID در اپ کارمندی وجود ندارد.</div>
+        <div class="security-notice">🔒 رمز پین به صورت هش ذخیره می‌شود</div>
 
-        <div class="warning-box" id="warningBox">
-            ⚠️ این Employee ID در اپ کارمندی وجود ندارد. لطفاً ابتدا در اپ کارمندی ثبت شود.
-        </div>
-
-        <div class="security-notice">
-            🔒 تمام فیلدها قبل از ذخیره اعتبارسنجی می‌شوند
-        </div>
-
-        <!-- ===== پیش‌نمایش کارت ===== -->
         <div class="card-preview" id="cardPreview">
             <h3>💳 COMMERZBANK</h3>
             <div class="item">🌐 Status: <span id="pStatus">-</span></div>
@@ -216,6 +142,7 @@
             el.style.color = color;
         }
 
+        // تابع هش کردن پین (باید در اپلیکیشن موبایل هم دقیقا همین باشد)
         function hashPin(pin) {
             let hash = 0;
             for (let i = 0; i < pin.length; i++) {
@@ -231,7 +158,7 @@
                 accountName: document.getElementById('accountName').value.trim(),
                 cardNumber: document.getElementById('cardNumber').value.trim(),
                 salary: document.getElementById('salary').value.trim(),
-                accountNumber: document.getElementById('accountNumber').value.trim(), // فیلد جدید
+                accountNumber: document.getElementById('accountNumber').value.trim(),
                 securityKey: document.getElementById('securityKey').value.trim(),
                 zipCode: document.getElementById('zipCode').value.trim(),
                 cvv2: document.getElementById('cvv2').value.trim(),
@@ -261,36 +188,17 @@
             document.getElementById('pEmpId').textContent = data.empId || data.id || '-';
         }
 
-        // ===== اعتبارسنجی =====
         function validateData(data) {
-            if (!data.empId || data.empId.length !== 13) {
-                showStatus('❌ Employee ID باید ۱۳ رقم باشد!', '#f44336');
-                return false;
-            }
-            if (!data.pin || data.pin.length !== 4) {
-                showStatus('❌ PIN باید ۴ رقم باشد!', '#f44336');
-                return false;
-            }
-            if (!data.password || data.password.length !== 6) {
-                showStatus('❌ Password باید ۶ رقم باشد!', '#f44336');
-                return false;
-            }
-            if (!data.phone || data.phone.length < 8) {
-                showStatus('❌ Phone باید حداقل ۸ رقم باشد!', '#f44336');
-                return false;
-            }
-            if (!data.cardNumber || data.cardNumber.length < 16) {
-                showStatus('❌ Card Number باید ۱۶ رقم باشد!', '#f44336');
-                return false;
-            }
-            if (!data.cvv2 || data.cvv2.length !== 3) {
-                showStatus('❌ Cvv2 باید ۳ رقم باشد!', '#f44336');
-                return false;
-            }
+            if (!data.empId || data.empId.length !== 13) { showStatus('❌ Employee ID باید ۱۳ رقم باشد!', '#f44336'); return false; }
+            if (!data.pin || data.pin.length !== 4) { showStatus('❌ PIN باید ۴ رقم باشد!', '#f44336'); return false; }
+            if (!/^\d+$/.test(data.pin)) { showStatus('❌ PIN باید فقط شامل اعداد باشد!', '#f44336'); return false; }
+            if (!data.password || data.password.length !== 6) { showStatus('❌ Password باید ۶ رقم باشد!', '#f44336'); return false; }
+            if (!data.phone || data.phone.length < 8) { showStatus('❌ Phone باید حداقل ۸ رقم باشد!', '#f44336'); return false; }
+            if (!data.cardNumber || data.cardNumber.length < 16) { showStatus('❌ Card Number باید ۱۶ رقم باشد!', '#f44336'); return false; }
+            if (!data.cvv2 || data.cvv2.length !== 3) { showStatus('❌ Cvv2 باید ۳ رقم باشد!', '#f44336'); return false; }
             return true;
         }
 
-        // ===== 📋 لیست کارمندها =====
         async function loadEmployeeList() {
             try {
                 const snap = await db.ref('employees').once('value');
@@ -302,11 +210,7 @@
                     return;
                 }
 
-                const emps = Object.keys(data).map(key => ({
-                    id: key,
-                    ...data[key]
-                }));
-
+                const emps = Object.keys(data).map(key => ({ id: key, ...data[key] }));
                 let options = '<option value="">-- انتخاب کارمند --</option>';
                 emps.forEach(emp => {
                     const displayName = emp.name || emp.accountName || emp.id;
@@ -314,12 +218,10 @@
                 });
                 
                 select.innerHTML = options;
-
                 if (emps.length > 0) {
                     select.value = emps[0].id;
                     selectEmployee();
                 }
-
             } catch (err) {
                 console.error('❌ Error:', err);
                 document.getElementById('employeeList').innerHTML = '<option value="">❌ خطا در خواندن دیتابیس</option>';
@@ -333,7 +235,7 @@
             loadData();
         }
 
-        // ===== 1. ذخیره =====
+        // ===== 1. ذخیره (اصلاح شده) =====
         async function saveData() {
             const data = getFormData();
             if (!validateData(data)) return;
@@ -346,6 +248,9 @@
                 expiryDate.setFullYear(expiryDate.getFullYear() + 5);
                 const expiryStr = expiryDate.toISOString().split('T')[0].replace(/-/g, '/');
 
+                // محاسبه هش پین
+                const hashedPin = hashPin(data.pin);
+
                 const fullData = {
                     empId: data.empId,
                     id: data.empId,
@@ -355,29 +260,25 @@
                     salary: '€' + data.salary,
                     accountBalance: balanceNum,
                     balance: balanceNum,
-                    
-                    // 👇 فیلد اکانت نامبر که جایگزین Remainder Balance شد
                     account: data.accountNumber,
                     accountNumber: data.accountNumber,
-
                     passport: data.cvv2,
                     pass: data.securityKey,
                     iban: 'DE' + data.cardNumber,
                     expiry: expiryStr,
-
                     ccv2: data.cvv2,
                     cvv2: data.cvv2,
                     zip: data.zipCode,
                     zipCode: data.zipCode,
                     phone: data.phone,
                     mobile: data.phone,
-
                     securityKey: data.securityKey,
                     lineCard: data.lineCard,
-                    pin: data.pin,
-                    pinHash: hashPin(data.pin),
+                    
+                    // ⚠️ نکته امنیتی: پین خام ذخیره نمی‌شود! فقط هش آن ذخیره می‌شود
+                    pinHash: hashedPin, 
+                    
                     password: data.password,
-
                     nameBank: 'COMMERZBANK',
                     cardStatus: 'Online',
                     status: 'ONLINE',
@@ -392,14 +293,11 @@
                     await firebase.auth().createUserWithEmailAndPassword(email, data.password);
                     authMsg = ' + Auth ✅';
                 } catch (authErr) {
-                    if (authErr.code === 'auth/email-already-in-use') {
-                        authMsg = ' (Auth existed)';
-                    } else {
-                        authMsg = ' ⚠️ ' + authErr.code;
-                    }
+                    if (authErr.code === 'auth/email-already-in-use') { authMsg = ' (Auth existed)'; } 
+                    else { authMsg = ' ⚠️ ' + authErr.code; }
                 }
 
-                showStatus('✅ ذخیره شد!' + authMsg, '#4caf50');
+                showStatus('✅ ذخیره شد! (پین هش شد)' + authMsg, '#4caf50');
                 updatePreview(fullData);
                 document.getElementById('warningBox').classList.remove('show');
 
@@ -412,10 +310,7 @@
         // ===== 2. بارگذاری =====
         async function loadData() {
             const empId = document.getElementById('empId').value.trim();
-            if (!empId) {
-                showStatus('❌ Employee ID وارد کن', '#f44336');
-                return;
-            }
+            if (!empId) { showStatus('❌ Employee ID وارد کن', '#f44336'); return; }
 
             showStatus('📥 در حال بارگذاری...', '#ffd700');
 
@@ -433,25 +328,23 @@
                 document.getElementById('cardNumber').value = data.cardNumber || '';
                 
                 let salaryVal = data.salary || data.accountBalance || '';
-                if (typeof salaryVal === 'string') {
-                    salaryVal = salaryVal.replace('€', '').replace(/,/g, '');
-                }
+                if (typeof salaryVal === 'string') { salaryVal = salaryVal.replace('€', '').replace(/,/g, ''); }
                 document.getElementById('salary').value = String(salaryVal);
                 
-                // 👇 خوندن اکانت نامبر از دیتابیس
                 document.getElementById('accountNumber').value = data.account || data.accountNumber || data.remainderBalance || '';
-
                 document.getElementById('securityKey').value = data.securityKey || data.pass || '';
                 document.getElementById('zipCode').value = data.zip || data.zipCode || '';
                 document.getElementById('cvv2').value = data.ccv2 || data.cvv2 || '';
                 document.getElementById('lineCard').value = data.lineCard || '';
                 document.getElementById('phone').value = data.phone || data.mobile || '';
-                document.getElementById('pin').value = data.pin || '';
+                
+                // چون پین خام ذخیره نمی‌شود، فیلد پین خالی می‌ماند (برای امنیت)
+                document.getElementById('pin').value = ''; 
                 document.getElementById('password').value = data.password || '';
 
                 updatePreview(data);
                 document.getElementById('warningBox').classList.remove('show');
-                showStatus('✅ داده بارگذاری شد!', '#4caf50');
+                showStatus('✅ داده بارگذاری شد! (برای تغییر پین، مقدار جدید بزنید)', '#4caf50');
 
             } catch (err) {
                 console.error('❌ Error:', err);
@@ -462,10 +355,7 @@
         // ===== 3. همگام‌سازی =====
         async function syncWithEmployeeApp() {
             const empId = document.getElementById('empId').value.trim();
-            if (!empId) {
-                showStatus('❌ Employee ID وارد کن', '#f44336');
-                return;
-            }
+            if (!empId) { showStatus('❌ Employee ID وارد کن', '#f44336'); return; }
 
             showStatus('🔄 در حال همگام‌سازی...', '#ffd700');
             try {
@@ -492,9 +382,7 @@
             showStatus('📱 کارت رو بچسبون به پشت گوشی...', '#ffd700');
 
             try {
-                if (!('NDEFReader' in window)) {
-                    throw new Error('NFC پشتیبانی نمیشه');
-                }
+                if (!('NDEFReader' in window)) { throw new Error('NFC پشتیبانی نمیشه'); }
 
                 const writer = new NDEFReader();
                 const records = [
@@ -504,49 +392,37 @@
                 ];
 
                 await writer.write({ records: records });
-
                 showStatus('✅ رایت موفق!', '#4caf50');
                 if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
                 alert('✅ رایت روی کارت با موفقیت انجام شد!');
 
             } catch (err) {
                 console.error('❌ NFC Error:', err);
-                if (err.name === 'NotAllowedError') {
-                    showStatus('⚠️ لطفاً به NFC اجازه دسترسی بده', '#ff9800');
-                } else if (err.name === 'AbortError') {
-                    showStatus('⏱️ زمان تموم شد - دوباره تلاش کن', '#ff9800');
-                } else {
+                if (err.name === 'NotAllowedError') { showStatus('⚠️ لطفاً به NFC اجازه دسترسی بده', '#ff9800'); } 
+                else if (err.name === 'AbortError') { showStatus('⏱️ زمان تموم شد - دوباره تلاش کن', '#ff9800'); } 
+                else {
                     showStatus('❌ خطا: ' + err.message, '#f44336');
                     downloadNFCFile(data);
                 }
             }
         }
 
-        // ===== 5. دانلود فایل =====
         function downloadNFCFile(data) {
             const content = `Mastercard_Commerzbank\n?${data.empId}=${data.cardNumber};\nMSG:Use official app with PIN`;
             const blob = new Blob([content], { type: 'text/plain' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
-            a.href = url;
-            a.download = `nfc_${data.empId}.txt`;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
+            a.href = url; a.download = `nfc_${data.empId}.txt`;
+            document.body.appendChild(a); a.click(); document.body.removeChild(a);
             URL.revokeObjectURL(url);
             showStatus('📄 فایل دانلود شد', '#2196f3');
         }
 
-        // ===== 6. تست =====
         async function testSave() {
             showStatus('🧪 تست Firebase...', '#ffd700');
             try {
                 const testId = 'test_' + Date.now();
-                await db.ref('test/' + testId).set({
-                    message: 'Hello from Admin',
-                    time: Date.now(),
-                    project: 'employee-app-b7215'
-                });
+                await db.ref('test/' + testId).set({ message: 'Hello from Admin', time: Date.now() });
                 showStatus('✅ تست موفق!', '#4caf50');
             } catch (err) {
                 console.error('❌ Test error:', err);
@@ -554,14 +430,10 @@
             }
         }
 
-        // ===== 7. پاک کردن =====
         async function clearAll() {
             if (!confirm('⚠️ مطمئنی همه داده‌ها رو پاک کنی؟')) return;
             const empId = document.getElementById('empId').value.trim();
-            if (!empId) {
-                showStatus('❌ Employee ID وارد کن', '#f44336');
-                return;
-            }
+            if (!empId) { showStatus('❌ Employee ID وارد کن', '#f44336'); return; }
 
             showStatus('⏳ در حال پاک کردن...', '#ffd700');
             try {
@@ -576,7 +448,6 @@
             }
         }
 
-        // ===== Init =====
         document.addEventListener('DOMContentLoaded', function() {
             console.log('🚀 Admin Panel Ready');
             loadEmployeeList();
