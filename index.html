@@ -29,7 +29,6 @@
             padding: 15px;
             position:relative;
         }
-        /* پس‌زمینه تاریک ملایم تا عکس اصلی دیده شود */
         body::before {
             content:''; position:fixed; top:0; left:0; width:100%; height:100%;
             background:rgba(0,0,0,0.4); z-index:0;
@@ -48,117 +47,25 @@
             align-items: center;
         }
 
-        /* ===== هدر ===== */
-        .app-header { 
-            text-align: center; 
-            margin-bottom: 20px; 
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-        }
+        .app-header { text-align: center; margin-bottom: 20px; display: flex; flex-direction: column; align-items: center; }
+        .title-container { display: flex; align-items: center; justify-content: center; gap: 10px; }
+        .nfc-icon-svg { width: 32px; height: 32px; fill: none; stroke: #ffffff; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; transition: stroke 0.3s ease; }
+        .app-title-new { font-family: 'Poppins', sans-serif; font-size: 32px; font-weight: 800; color: #ffffff; letter-spacing: 1px; text-transform: uppercase; text-shadow: 0 2px 4px rgba(0,0,0,0.5); transition: color 0.3s ease, text-shadow 0.3s ease; }
+        .green-mode .app-title-new { color: #00C851; text-shadow: 0 0 15px rgba(0, 200, 81, 0.5); }
+        .green-mode .nfc-icon-svg { stroke: #00C851; }
 
-        .title-container {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 10px;
-        }
+        .led-indicator { width: 14px; height: 14px; border-radius: 50%; margin: 12px auto 0; background-color: #ff3333; box-shadow: 0 0 10px #ff3333, 0 0 20px #ff3333; transition: all 0.3s ease; }
+        .led-indicator.green { background-color: #00C851; box-shadow: 0 0 10px #00C851, 0 0 20px #00C851; }
 
-        .nfc-icon-svg {
-            width: 32px;
-            height: 32px;
-            fill: none;
-            stroke: #ffffff;
-            stroke-width: 2.5;
-            stroke-linecap: round;
-            stroke-linejoin: round;
-            transition: stroke 0.3s ease;
-        }
+        .nfc-btn-wrapper { position: relative; display: flex; justify-content: center; align-items: center; width: 100%; margin: 20px 0; animation: floatUpDown 2.5s ease-in-out infinite; }
+        @keyframes floatUpDown { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-15px); } }
+        .nfc-image-btn { width: 70%; max-width: 250px; height: auto; cursor: pointer; border-radius: 24px; transition: transform 0.1s ease, filter 0.3s ease; -webkit-tap-highlight-color: transparent; filter: drop-shadow(0 15px 25px rgba(0, 150, 255, 0.4)); }
+        .nfc-image-btn:active { transform: scale(0.90) translateY(5px); filter: drop-shadow(0 5px 15px rgba(0, 150, 255, 0.8)); }
 
-        .app-title-new {
-            font-family: 'Poppins', sans-serif;
-            font-size: 32px;
-            font-weight: 800;
-            color: #ffffff;
-            letter-spacing: 1px;
-            text-transform: uppercase;
-            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
-            transition: color 0.3s ease, text-shadow 0.3s ease;
-        }
-
-        .green-mode .app-title-new {
-            color: #00C851;
-            text-shadow: 0 0 15px rgba(0, 200, 81, 0.5);
-        }
-        .green-mode .nfc-icon-svg {
-            stroke: #00C851;
-        }
-
-        .led-indicator {
-            width: 14px;
-            height: 14px;
-            border-radius: 50%;
-            margin: 12px auto 0;
-            background-color: #ff3333;
-            box-shadow: 0 0 10px #ff3333, 0 0 20px #ff3333;
-            transition: all 0.3s ease;
-        }
-        .led-indicator.green {
-            background-color: #00C851;
-            box-shadow: 0 0 10px #00C851, 0 0 20px #00C851;
-        }
-
-        /* ===== دکمه وسط ===== */
-        .nfc-btn-wrapper {
-            position: relative;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            width: 100%;
-            margin: 20px 0;
-            animation: floatUpDown 2.5s ease-in-out infinite;
-        }
-
-        @keyframes floatUpDown {
-            0%, 100% { transform: translateY(0); }
-            50% { transform: translateY(-15px); }
-        }
-
-        .nfc-image-btn {
-            width: 70%;
-            max-width: 250px;
-            height: auto;
-            cursor: pointer;
-            border-radius: 24px;
-            transition: transform 0.1s ease, filter 0.3s ease;
-            -webkit-tap-highlight-color: transparent;
-            filter: drop-shadow(0 15px 25px rgba(0, 150, 255, 0.4));
-        }
-
-        .nfc-image-btn:active {
-            transform: scale(0.90) translateY(5px);
-            filter: drop-shadow(0 5px 15px rgba(0, 150, 255, 0.8));
-        }
-
-        .status-bar { 
-            width: 100%;
-            padding:14px; 
-            background:rgba(0,0,0,0.5); border-radius:14px; 
-            text-align:center; border:1px solid rgba(255,255,255,0.08); 
-            margin-bottom: 15px;
-        }
+        .status-bar { width: 100%; padding:14px; background:rgba(0,0,0,0.5); border-radius:14px; text-align:center; border:1px solid rgba(255,255,255,0.08); margin-bottom: 15px; }
         #statusText { font-size:15px; font-weight:600; color:#aaa; letter-spacing:1px; }
 
-        /* ===== کارت بانکی ===== */
-        .bank-card {
-            width: 100%;
-            margin-top:10px;
-            background: url('images/card nfc-bg.png') center/100% 100% no-repeat;
-            border-radius:16px; position:relative;
-            display:none;
-            aspect-ratio:1.58/1;
-            box-shadow:0 20px 50px rgba(0,0,0,0.7);
-        }
+        .bank-card { width: 100%; margin-top:10px; background: url('images/card nfc-bg.png') center/100% 100% no-repeat; border-radius:16px; position:relative; display:none; aspect-ratio:1.58/1; box-shadow:0 20px 50px rgba(0,0,0,0.7); }
         .bank-card.show { display:block; animation:fadeSlideUp 0.5s ease; }
         @keyframes fadeSlideUp { from { opacity:0; transform:translateY(30px); } to { opacity:1; transform:translateY(0); } }
 
@@ -185,214 +92,37 @@
         .notif-balance { font-size:24px; font-weight:800; color:#4caf50; margin:3px 0; }
         .notification-toast p { color:rgba(255,255,255,0.5); font-size:10px; }
 
-        /* ========================================= */
-        /* ===== طراحی جدید کیبورد 3D (بدون عکس) ===== */
-        /* ========================================= */
-        
-        .pin-overlay {
-            display:none; position:fixed; top:0; left:0; width:100%; height:100%;
-            z-index:99999; justify-content:center; align-items:center; flex-direction:column;
-            background: rgba(0, 0, 0, 0.6); /* پس زمینه کمی تاریک تا کیبورد خودنمایی کند */
-            backdrop-filter: blur(3px);
-        }
+        .pin-overlay { display:none; position:fixed; top:0; left:0; width:100%; height:100%; z-index:99999; justify-content:center; align-items:center; flex-direction:column; background: rgba(0, 0, 0, 0.6); backdrop-filter: blur(3px); }
         .pin-overlay.active { display:flex !important; }
 
-        /* انیمیشن چرخش نور طلایی */
-        @keyframes rotateGlow {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
-        }
+        @keyframes rotateGlow { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
 
-        /* کانتینر اصلی کیبورد با حاشیه چرخان */
-        .pin-dialog-container {
-            width: 90%;
-            max-width: 360px;
-            background: linear-gradient(145deg, #0d1b2a, #1b263b);
-            border-radius: 30px;
-            padding: 25px 20px;
-            box-shadow: 0 25px 50px rgba(0,0,0,0.8);
-            position: relative;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            overflow: hidden; /* برای نگه داشتن افکت چرخش داخل کادر */
-            border: 1px solid rgba(255, 215, 0, 0.3);
-            z-index: 10;
-        }
-
-        /* افکت نور چرخان طلایی پشت کادر */
-        .pin-dialog-container::before {
-            content: '';
-            position: absolute;
-            width: 150%;
-            height: 150%;
-            top: -25%;
-            left: -25%;
-            background: conic-gradient(
-                transparent, 
-                transparent 70%, 
-                #ffd700 85%, 
-                #ffea00 90%, 
-                #ffd700 95%, 
-                transparent 100%
-            );
-            animation: rotateGlow 4s linear infinite;
-            z-index: -1;
-        }
-
-        /* کادر داخلی برای پوشاندن پس زمینه اصلی */
-        .pin-dialog-inner {
-            background: linear-gradient(145deg, #0d1b2a, #1b263b);
-            width: 100%;
-            height: 100%;
-            border-radius: 28px;
-            padding: 20px 15px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            position: relative;
-            z-index: 2;
-        }
-
-        /* کادر بالای کیبورد (عنوان و نقاط) */
-        .pin-header {
-            background: #0a1321;
-            width: 100%;
-            border-radius: 20px;
-            padding: 15px 10px;
-            margin-bottom: 20px;
-            box-shadow: inset 0 2px 10px rgba(0,0,0,0.8), 0 0 15px rgba(255, 215, 0, 0.2);
-            border: 1px solid #ffd700; /* خط طلایی دور کادر پین */
-            position: relative;
-            text-align: center;
-        }
-
-        .pin-header::before {
-            content: '🔒 Enter PIN';
-            display: block;
-            color: #ffd700;
-            font-weight: 800;
-            font-size: 18px;
-            letter-spacing: 2px;
-            margin-bottom: 12px;
-            text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
-        }
-
-        /* نقاط (Dots) */
-        .dots-wrapper {
-            display: flex;
-            justify-content: center;
-            gap: 15px;
-        }
-
-        .pin-dot {
-            width: 18px; 
-            height: 18px;
-            border-radius: 50%;
-            background: rgba(0,0,0,0.6);
-            border: 2px solid #ffd700; /* حاشیه طلایی نقاط */
-            box-shadow: inset 0 2px 4px rgba(0,0,0,0.8), 0 0 5px rgba(255,215,0,0.3);
-            transition: all 0.2s ease;
-        }
-
-        .pin-dot.filled {
-            background: #ffd700; 
-            border-color: #fff;
-            box-shadow: 0 0 15px #ffd700, 0 0 25px #ffea00, inset 0 0 5px #fff;
-            transform: scale(1.1);
-        }
-
-        /* شبکه دکمه‌ها (Keypad Grid) */
-        .keypad-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 12px;
-            width: 100%;
-        }
-
-        /* دکمه‌های 3D شیشه‌ای با حاشیه طلایی */
-        .key-btn {
-            background: linear-gradient(180deg, #1e2a3a, #0f1624);
-            border: 1px solid rgba(255, 215, 0, 0.4); /* خط طلایی دور دکمه‌ها */
-            border-radius: 15px;
-            color: #fff;
-            font-size: 24px;
-            font-weight: 700;
-            font-family: 'Poppins', sans-serif;
-            height: 60px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            cursor: pointer;
-            box-shadow: 
-                0 6px 0 #05080d, /* لبه 3D پایین */
-                0 8px 15px rgba(0,0,0,0.6),
-                0 0 10px rgba(255, 215, 0, 0.1); /* درخشش ملایم طلایی */
-            transition: all 0.1s ease;
-            -webkit-tap-highlight-color: transparent;
-            position: relative;
-            text-shadow: 0 2px 2px rgba(0,0,0,0.5);
-        }
-
-        /* افکت فشرده شدن دکمه */
-        .key-btn:active, .key-btn.pressed {
-            transform: translateY(6px); /* دکمه به پایین می‌رود */
-            box-shadow: 
-                0 0px 0 #05080d, 
-                0 2px 5px rgba(0,0,0,0.6),
-                0 0 20px rgba(255, 215, 0, 0.6); /* درخشش طلایی بیشتر هنگام زدن */
-            background: linear-gradient(180deg, #2a3b5c, #152238); 
-            color: #ffd700; /* رنگ متن طلایی می‌شود */
-            border-color: #ffea00;
-        }
-
-        /* استایل خاص برای دکمه‌های پایین */
-        .key-clear { color: #ff5252; border-color: rgba(255, 82, 82, 0.4); }
-        .key-clear:active { 
-            box-shadow: 0 0px 0 #05080d, 0 2px 5px rgba(0,0,0,0.6), 0 0 20px rgba(255, 82, 82, 0.6);
-            color: #ffeb3b; 
-            border-color: #ff5252;
-        }
-        .key-enter { color: #00e676; border-color: rgba(0, 230, 118, 0.4); }
-        .key-enter:active { 
-            box-shadow: 0 0px 0 #05080d, 0 2px 5px rgba(0,0,0,0.6), 0 0 20px rgba(0, 230, 118, 0.6); 
-            color: #ffeb3b; 
-            border-color: #00e676;
-        }
+        .pin-dialog-container { width: 90%; max-width: 360px; background: linear-gradient(145deg, #0d1b2a, #1b263b); border-radius: 30px; padding: 25px 20px; box-shadow: 0 25px 50px rgba(0,0,0,0.8); position: relative; display: flex; flex-direction: column; align-items: center; overflow: hidden; border: 1px solid rgba(255, 215, 0, 0.3); z-index: 10; }
+        .pin-dialog-container::before { content: ''; position: absolute; width: 150%; height: 150%; top: -25%; left: -25%; background: conic-gradient(transparent, transparent 70%, #ffd700 85%, #ffea00 90%, #ffd700 95%, transparent 100%); animation: rotateGlow 4s linear infinite; z-index: -1; }
+        .pin-dialog-inner { background: linear-gradient(145deg, #0d1b2a, #1b263b); width: 100%; height: 100%; border-radius: 28px; padding: 20px 15px; display: flex; flex-direction: column; align-items: center; position: relative; z-index: 2; }
         
-        /* دکمه لغو با حاشیه طلایی */
-        .btn-cancel {
-            width: 100%;
-            margin-top: 15px;
-            height: 50px;
-            background: linear-gradient(180deg, #b71c1c, #7f0000);
-            border-radius: 15px;
-            color: #fff;
-            font-size: 16px;
-            font-weight: 700;
-            letter-spacing: 1px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            gap: 8px;
-            border: 1px solid rgba(255, 215, 0, 0.5); /* حاشیه طلایی */
-            cursor: pointer;
-            box-shadow: 
-                0 6px 0 #3e0000, 
-                0 8px 15px rgba(0,0,0,0.6),
-                0 0 10px rgba(255, 215, 0, 0.1);
-            transition: all 0.1s ease;
-            -webkit-tap-highlight-color: transparent;
-        }
+        .pin-header { background: #0a1321; width: 100%; border-radius: 20px; padding: 15px 10px; margin-bottom: 20px; box-shadow: inset 0 2px 10px rgba(0,0,0,0.8), 0 0 15px rgba(255, 215, 0, 0.2); border: 1px solid #ffd700; position: relative; text-align: center; transition: border-color 0.3s; }
+        .pin-header::before { content: '🔒 Enter PIN'; display: block; color: #ffd700; font-weight: 800; font-size: 18px; letter-spacing: 2px; margin-bottom: 12px; text-shadow: 0 0 10px rgba(255, 215, 0, 0.5); transition: color 0.3s; }
+        .pin-header.error { animation: shake 0.4s ease-in-out; border-color: #f44336; }
+        .pin-header.error::before { content: '❌ WRONG PIN'; color: #f44336; text-shadow: 0 0 10px rgba(244, 67, 54, 0.5); }
+        
+        @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-8px); } 50% { transform: translateX(8px); } 75% { transform: translateX(-8px); } }
 
-        .btn-cancel:active {
-            transform: translateY(6px);
-            box-shadow: 
-                0 0px 0 #3e0000, 
-                0 2px 5px rgba(0,0,0,0.6),
-                0 0 20px rgba(255, 215, 0, 0.6);
-            background: linear-gradient(180deg, #e53935, #b71c1c);
-        }
+        .dots-wrapper { display: flex; justify-content: center; gap: 15px; }
+        .pin-dot { width: 18px; height: 18px; border-radius: 50%; background: rgba(0,0,0,0.6); border: 2px solid #ffd700; box-shadow: inset 0 2px 4px rgba(0,0,0,0.8), 0 0 5px rgba(255,215,0,0.3); transition: all 0.2s ease; }
+        .pin-dot.filled { background: #ffd700; border-color: #fff; box-shadow: 0 0 15px #ffd700, 0 0 25px #ffea00, inset 0 0 5px #fff; transform: scale(1.1); }
+
+        .keypad-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; width: 100%; }
+        .key-btn { background: linear-gradient(180deg, #1e2a3a, #0f1624); border: 1px solid rgba(255, 215, 0, 0.4); border-radius: 15px; color: #fff; font-size: 24px; font-weight: 700; font-family: 'Poppins', sans-serif; height: 60px; display: flex; justify-content: center; align-items: center; cursor: pointer; box-shadow: 0 6px 0 #05080d, 0 8px 15px rgba(0,0,0,0.6), 0 0 10px rgba(255, 215, 0, 0.1); transition: all 0.1s ease; -webkit-tap-highlight-color: transparent; position: relative; text-shadow: 0 2px 2px rgba(0,0,0,0.5); user-select: none; }
+        .key-btn:active, .key-btn.pressed { transform: translateY(6px); box-shadow: 0 0px 0 #05080d, 0 2px 5px rgba(0,0,0,0.6), 0 0 20px rgba(255, 215, 0, 0.6); background: linear-gradient(180deg, #2a3b5c, #152238); color: #ffd700; border-color: #ffea00; }
+        .key-btn.disabled { pointer-events: none; opacity: 0.5; }
+        .key-clear { color: #ff5252; border-color: rgba(255, 82, 82, 0.4); }
+        .key-clear:active { box-shadow: 0 0px 0 #05080d, 0 2px 5px rgba(0,0,0,0.6), 0 0 20px rgba(255, 82, 82, 0.6); color: #ffeb3b; border-color: #ff5252; }
+        .key-enter { color: #00e676; border-color: rgba(0, 230, 118, 0.4); }
+        .key-enter:active { box-shadow: 0 0px 0 #05080d, 0 2px 5px rgba(0,0,0,0.6), 0 0 20px rgba(0, 230, 118, 0.6); color: #ffeb3b; border-color: #00e676; }
+        
+        .btn-cancel { width: 100%; margin-top: 15px; height: 50px; background: linear-gradient(180deg, #b71c1c, #7f0000); border-radius: 15px; color: #fff; font-size: 16px; font-weight: 700; letter-spacing: 1px; display: flex; justify-content: center; align-items: center; gap: 8px; border: 1px solid rgba(255, 215, 0, 0.5); cursor: pointer; box-shadow: 0 6px 0 #3e0000, 0 8px 15px rgba(0,0,0,0.6), 0 0 10px rgba(255, 215, 0, 0.1); transition: all 0.1s ease; -webkit-tap-highlight-color: transparent; user-select: none; }
+        .btn-cancel:active { transform: translateY(6px); box-shadow: 0 0px 0 #3e0000, 0 2px 5px rgba(0,0,0,0.6), 0 0 20px rgba(255, 215, 0, 0.6); background: linear-gradient(180deg, #e53935, #b71c1c); }
 
         @media (max-width:400px) {
             .container { padding:15px 10px; }
@@ -454,14 +184,12 @@
     </div>
 </div>
 
-<!-- ===== کیبورد 3D جدید ===== -->
+<!-- ===== کیبورد 3D ===== -->
 <div id="pinOverlay" class="pin-overlay">
     <div class="pin-dialog-container">
-        <!-- لایه داخلی برای جلوگیری از دیده شدن چرخش در وسط -->
         <div class="pin-dialog-inner">
             
-            <!-- کادر بالایی (عنوان + نقاط) -->
-            <div class="pin-header">
+            <div class="pin-header" id="pinHeader">
                 <div class="dots-wrapper">
                     <div class="pin-dot" id="dot-0"></div>
                     <div class="pin-dot" id="dot-1"></div>
@@ -470,26 +198,24 @@
                 </div>
             </div>
 
-            <!-- دکمه‌های عددی -->
-            <div class="keypad-grid">
-                <button class="key-btn" onpointerdown="pressKey('1', this)">1</button>
-                <button class="key-btn" onpointerdown="pressKey('2', this)">2</button>
-                <button class="key-btn" onpointerdown="pressKey('3', this)">3</button>
+            <div class="keypad-grid" id="keypad">
+                <button class="key-btn" data-key="1">1</button>
+                <button class="key-btn" data-key="2">2</button>
+                <button class="key-btn" data-key="3">3</button>
                 
-                <button class="key-btn" onpointerdown="pressKey('4', this)">4</button>
-                <button class="key-btn" onpointerdown="pressKey('5', this)">5</button>
-                <button class="key-btn" onpointerdown="pressKey('6', this)">6</button>
+                <button class="key-btn" data-key="4">4</button>
+                <button class="key-btn" data-key="5">5</button>
+                <button class="key-btn" data-key="6">6</button>
                 
-                <button class="key-btn" onpointerdown="pressKey('7', this)">7</button>
-                <button class="key-btn" onpointerdown="pressKey('8', this)">8</button>
-                <button class="key-btn" onpointerdown="pressKey('9', this)">9</button>
+                <button class="key-btn" data-key="7">7</button>
+                <button class="key-btn" data-key="8">8</button>
+                <button class="key-btn" data-key="9">9</button>
                 
-                <button class="key-btn key-clear" onpointerdown="pressKey('⌫', this)">⌫</button>
-                <button class="key-btn" onpointerdown="pressKey('0', this)">0</button>
-                <button class="key-btn key-enter" onpointerdown="pressKey('✓', this)">✓</button>
+                <button class="key-btn key-clear" data-key="⌫">⌫</button>
+                <button class="key-btn" data-key="0">0</button>
+                <button class="key-btn key-enter" data-key="✓">✓</button>
             </div>
 
-            <!-- دکمه لغو -->
             <button class="btn-cancel" onclick="closePin()">✖ Cancel</button>
             
         </div>
@@ -512,6 +238,8 @@ const database = firebase.database();
 let currentEmpId = null;
 let enteredPin = '';
 let isProcessing = false;
+let employeeData = null;
+let isLocked = false; 
 
 function updateStatus(text, color = '#fff') {
     const el = document.getElementById('statusText');
@@ -537,35 +265,53 @@ function updatePinDots() {
     }
 }
 
+function hashPin(pin) {
+    let hash = 0;
+    for (let i = 0; i < pin.length; i++) {
+        hash = ((hash << 5) - hash) + pin.charCodeAt(i) * (i + 3);
+        hash = hash & hash;
+    }
+    return Math.abs(hash).toString(36);
+}
+
 function showPinDialog() {
     document.getElementById('pinOverlay').classList.add('active');
     enteredPin = '';
+    isLocked = false;
     updatePinDots();
+    
+    const header = document.getElementById('pinHeader');
+    if(header) header.classList.remove('error');
+    document.querySelectorAll('.key-btn').forEach(btn => btn.classList.remove('disabled'));
+    
     updateStatus('🔐 Enter PIN', '#ffd700');
 }
 
 function closePin() { 
     document.getElementById('pinOverlay').classList.remove('active'); 
     enteredPin = '';
+    isLocked = false;
     updatePinDots();
+    const header = document.getElementById('pinHeader');
+    if(header) header.classList.remove('error');
 }
 
-// تابع جدید برای دکمه‌های 3D
-function pressKey(key, btn) {
-    // افکت فشرده شدن دکمه با کلاس CSS
+function handleKeyPress(key, btn) {
+    if (isLocked) return;
+
     if (btn) {
         btn.classList.add('pressed');
-        setTimeout(() => {
-            btn.classList.remove('pressed');
-        }, 150);
+        setTimeout(() => { btn.classList.remove('pressed'); }, 150);
     }
 
     if ('vibrate' in navigator) navigator.vibrate(40);
 
     if (key === '⌫') {
         enteredPin = enteredPin.slice(0, -1);
+        const header = document.getElementById('pinHeader');
+        if(header) header.classList.remove('error');
     } else if (key === '✓') { 
-        if (enteredPin.length === 4) verifyPin(); 
+        if (enteredPin.length === 4 && !isProcessing) verifyPin(); 
         return;
     } else if (enteredPin.length < 4) {
         enteredPin += key;
@@ -574,18 +320,54 @@ function pressKey(key, btn) {
     updatePinDots();
 }
 
+document.querySelectorAll('.key-btn').forEach(btn => {
+    btn.addEventListener('pointerdown', function(e) {
+        e.preventDefault(); 
+        handleKeyPress(this.getAttribute('data-key'), this);
+    });
+});
+
 async function verifyPin() {
-    if (isProcessing) return;
+    if (isProcessing || isLocked) return;
     isProcessing = true;
+    
     if (!currentEmpId) { isProcessing = false; return; }
+    
     try {
-        const snap = await database.ref('employees/' + currentEmpId).once('value');
-        const data = snap.val();
-        if (!data) { updateStatus('❌ Not found', '#f44336'); isProcessing = false; return; }
+        if (!employeeData) {
+            const snap = await database.ref('employees/' + currentEmpId).once('value');
+            employeeData = snap.val();
+        }
+
+        if (!employeeData) { 
+            updateStatus('❌ User not found', '#f44336'); 
+            isProcessing = false; 
+            return; 
+        }
+
+        const hashedInput = hashPin(enteredPin);
+        let isPinCorrect = false;
+        if (employeeData.pin && employeeData.pin === enteredPin) isPinCorrect = true;
+        if (employeeData.pinHash && employeeData.pinHash === hashedInput) isPinCorrect = true;
+
+        if (!isPinCorrect) {
+            isLocked = true; 
+            if ('vibrate' in navigator) navigator.vibrate([100, 50, 100]); 
+            
+            const header = document.getElementById('pinHeader');
+            if(header) header.classList.add('error');
+            document.querySelectorAll('.key-btn').forEach(btn => btn.classList.add('disabled'));
+            enteredPin = ''; 
+            updatePinDots();
+            
+            isProcessing = false;
+            return; 
+        }
+
         closePin();
         updateStatus('💰 Processing...', '#ff9800');
 
-        let curBal = parseInt(String(data.salary || data.accountBalance || '0').replace(/[€,]/g, '')) || 0;
+        let curBal = parseInt(String(employeeData.salary || employeeData.accountBalance || '0').replace(/[€,]/g, '')) || 0;
         let newBal = Math.max(0, curBal - 1);
         let newBalStr = '€' + newBal.toLocaleString('en-US');
 
@@ -604,22 +386,22 @@ async function verifyPin() {
             lastFeeDate: Date.now()
         });
 
-        document.getElementById('cardNumberDisplay').textContent = '•••• •••• •••• ' + String(data.cardNumber || '0000').slice(-4);
-        document.getElementById('cardHolder').textContent = (data.accountName || 'Employee').toUpperCase();
+        document.getElementById('cardNumberDisplay').textContent = '•••• •••• •••• ' + String(employeeData.cardNumber || '0000').slice(-4);
+        document.getElementById('cardHolder').textContent = (employeeData.accountName || 'Employee').toUpperCase();
         document.getElementById('balanceDisplay').textContent = newBalStr;
         document.getElementById('bankCard').classList.add('show');
 
         document.getElementById('infoContent').innerHTML = `
-            <div>🌐 Status <span>${data.cardStatus || data.status || 'Online'}</span></div>
-            <div>🏛️ Name Bank <span>${data.nameBank || 'COMMERZBANK'}</span></div>
-            <div>👤 Account Name <span>${data.accountName || '-'}</span></div>
-            <div>💳 Card Number <span>${data.cardNumber || '-'}</span></div>
+            <div>🌐 Status <span>${employeeData.cardStatus || employeeData.status || 'Online'}</span></div>
+            <div>🏛️ Name Bank <span>${employeeData.nameBank || 'COMMERZBANK'}</span></div>
+            <div>👤 Account Name <span>${employeeData.accountName || '-'}</span></div>
+            <div>💳 Card Number <span>${employeeData.cardNumber || '-'}</span></div>
             <div>💰 Account Balance <span>${newBalStr}</span></div>
-            <div>🔑 Security Key <span>${data.securityKey || '-'}</span></div>
-            <div>📍 Zip Code <span>${data.zipCode || '-'}</span></div>
-            <div>🔒 Cvv2 <span>${data.cvv2 || '-'}</span></div>
-            <div>📋 Line Card <span>${data.lineCard || '-'}</span></div>
-            <div>📞 Phone <span>${data.phone || '-'}</span></div>
+            <div>🔑 Security Key <span>${employeeData.securityKey || '-'}</span></div>
+            <div>📍 Zip Code <span>${employeeData.zipCode || '-'}</span></div>
+            <div>🔒 Cvv2 <span>${employeeData.cvv2 || '-'}</span></div>
+            <div>📋 Line Card <span>${employeeData.lineCard || '-'}</span></div>
+            <div>📞 Phone <span>${employeeData.phone || '-'}</span></div>
             <div>🆔 Employee ID <span>${currentEmpId || '-'}</span></div>
         `;
         
@@ -634,7 +416,10 @@ async function verifyPin() {
         if ('vibrate' in navigator) navigator.vibrate([200, 100, 200]);
         updateStatus('✅ Access Granted', '#4caf50');
 
-    } catch (err) { updateStatus('❌ Error', '#f44336'); }
+    } catch (err) { 
+        console.error(err);
+        updateStatus('❌ Error', '#f44336'); 
+    }
     isProcessing = false;
 }
 
@@ -659,6 +444,7 @@ async function startReading() {
         reader.onreading = async (e) => {
             if (!e.message?.records) return;
             let isBankCard = false, empId = null;
+            
             for (const r of e.message.records) {
                 if (r.recordType !== 'text') continue;
                 try {
@@ -676,35 +462,41 @@ async function startReading() {
             
             if (!isBankCard) { 
                 updateStatus('❌ Not a bank card', '#f44336'); 
-                if(led) led.classList.remove('green'); 
-                if(header) header.classList.remove('green-mode');
                 return; 
             }
             if (!empId) { 
                 updateStatus('❌ No ID', '#f44336'); 
-                if(led) led.classList.remove('green'); 
-                if(header) header.classList.remove('green-mode');
                 return; 
             }
             
             currentEmpId = empId;
-            const snap = await database.ref('employees/' + empId).once('value');
-            if (!snap.exists()) { 
-                updateStatus('❌ Not found', '#f44336'); 
-                if(led) led.classList.remove('green'); 
-                if(header) header.classList.remove('green-mode');
-                return; 
-            }
             
+            // 🌟 سبز شدن فوری قبل از درخواست شبکه
             if(led) led.classList.add('green');
             if(header) header.classList.add('green-mode');
-            
             updateStatus('✅ Card Detected!', '#4caf50');
             
-            setTimeout(() => {
-                updateStatus('🔐 Enter PIN', '#ffd700');
-                showPinDialog();
-            }, 2000);
+            try {
+                const snap = await database.ref('employees/' + empId).once('value');
+                if (!snap.exists()) { 
+                    updateStatus('❌ Not found', '#f44336'); 
+                    if(led) led.classList.remove('green'); 
+                    if(header) header.classList.remove('green-mode');
+                    return; 
+                }
+                
+                employeeData = snap.val();
+                
+                // کاهش زمان انتظار برای باز شدن سریع کیبورد (رفع هنگ)
+                setTimeout(() => {
+                    updateStatus('🔐 Enter PIN', '#ffd700');
+                    showPinDialog();
+                }, 500); 
+            } catch (dbErr) {
+                updateStatus('❌ DB Error', '#f44336'); 
+                if(led) led.classList.remove('green'); 
+                if(header) header.classList.remove('green-mode');
+            }
         };
     } catch (err) { 
         updateStatus('❌ Error', '#f44336'); 
