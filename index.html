@@ -18,17 +18,26 @@
 
     <style>
         * { margin:0; padding:0; box-sizing:border-box; }
+        
+        /* 🚫 قفل کردن رفرش صفحه با کشیدن به پایین */
+        html, body {
+            overscroll-behavior-y: none; 
+            overflow-x: hidden; 
+            height: 100%;
+        }
+
         body {
             background: url('images/bg-main.png') center/cover no-repeat fixed;
             color: #fff;
             font-family: -apple-system, 'Segoe UI', sans-serif;
-            min-height: 100vh;
             display: flex;
             justify-content: center;
-            align-items: center;
-            padding: 15px;
+            align-items: flex-start; /* بازگشت به حالت شروع از بالا برای جلوگیری از خرابی کارت */
+            padding: 10px;
             position:relative;
+            min-height: 100vh;
         }
+        
         body::before {
             content:''; position:fixed; top:0; left:0; width:100%; height:100%;
             background:rgba(0,0,0,0.4); z-index:0;
@@ -39,35 +48,34 @@
             width: 95%;
             background: transparent;
             border-radius: 32px;
-            padding: 20px 24px 35px;
+            padding: 10px 10px 20px;
             position:relative;
             z-index:1;
             display: flex;
             flex-direction: column;
             align-items: center;
+            min-height: 95vh; /* ارتفاع مناسب برای صفحه */
+            margin-top: 10px; 
         }
 
-        .app-header { text-align: center; margin-bottom: 20px; display: flex; flex-direction: column; align-items: center; }
-        .title-container { display: flex; align-items: center; justify-content: center; gap: 10px; }
-        .nfc-icon-svg { width: 32px; height: 32px; fill: none; stroke: #ffffff; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; transition: stroke 0.3s ease; }
-        .app-title-new { font-family: 'Poppins', sans-serif; font-size: 32px; font-weight: 800; color: #ffffff; letter-spacing: 1px; text-transform: uppercase; text-shadow: 0 2px 4px rgba(0,0,0,0.5); transition: color 0.3s ease, text-shadow 0.3s ease; }
-        .green-mode .app-title-new { color: #00C851; text-shadow: 0 0 15px rgba(0, 200, 81, 0.5); }
-        .green-mode .nfc-icon-svg { stroke: #00C851; }
+        /* ===== 1. کارت بانکی (بالاترین المان) ===== */
+        .bank-card {
+            width: 100%;
+            margin-bottom: 15px; 
+            background: url('images/card nfc-bg.png') center/100% 100% no-repeat;
+            border-radius:16px; 
+            position:relative;
+            display:none;
+            aspect-ratio:1.58/1;
+            box-shadow:0 20px 50px rgba(0,0,0,0.7);
+            animation: floatCard 3s ease-in-out infinite;
+        }
+        .bank-card.show { display:block; }
 
-        .led-indicator { width: 14px; height: 14px; border-radius: 50%; margin: 12px auto 0; background-color: #ff3333; box-shadow: 0 0 10px #ff3333, 0 0 20px #ff3333; transition: all 0.3s ease; }
-        .led-indicator.green { background-color: #00C851; box-shadow: 0 0 10px #00C851, 0 0 20px #00C851; }
-
-        .nfc-btn-wrapper { position: relative; display: flex; justify-content: center; align-items: center; width: 100%; margin: 20px 0; animation: floatUpDown 2.5s ease-in-out infinite; }
-        @keyframes floatUpDown { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-15px); } }
-        .nfc-image-btn { width: 70%; max-width: 250px; height: auto; cursor: pointer; border-radius: 24px; transition: transform 0.1s ease, filter 0.3s ease; -webkit-tap-highlight-color: transparent; filter: drop-shadow(0 15px 25px rgba(0, 150, 255, 0.4)); }
-        .nfc-image-btn:active { transform: scale(0.90) translateY(5px); filter: drop-shadow(0 5px 15px rgba(0, 150, 255, 0.8)); }
-
-        .status-bar { width: 100%; padding:14px; background:rgba(0,0,0,0.5); border-radius:14px; text-align:center; border:1px solid rgba(255,255,255,0.08); margin-bottom: 15px; }
-        #statusText { font-size:15px; font-weight:600; color:#aaa; letter-spacing:1px; }
-
-        .bank-card { width: 100%; margin-top:10px; background: url('images/card nfc-bg.png') center/100% 100% no-repeat; border-radius:16px; position:relative; display:none; aspect-ratio:1.58/1; box-shadow:0 20px 50px rgba(0,0,0,0.7); }
-        .bank-card.show { display:block; animation:fadeSlideUp 0.5s ease; }
-        @keyframes fadeSlideUp { from { opacity:0; transform:translateY(30px); } to { opacity:1; transform:translateY(0); } }
+        @keyframes floatCard {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-12px); }
+        }
 
         .bank-name { position:absolute; top:7%; left:5%; z-index:2; font-size:16px; font-weight:900; letter-spacing:2px; color:#000; font-family:'Courier New', monospace; }
         .vip-gold { position:absolute; top:7%; right:5%; z-index:2; font-size:14px; font-weight:900; letter-spacing:2px; color:#000; font-family:'Courier New', monospace; }
@@ -80,18 +88,93 @@
         .fee-notice { background:rgba(255,152,0,0.3); border:1px solid #ff9800; border-radius:6px; padding:5px; text-align:center; margin-top:8px; color:#fff; font-size:10px; font-weight:600; display:none; }
         .fee-notice.show { display:block; }
 
-        #fullInfo { width: 100%; margin-top:12px; padding:15px 14px; background:linear-gradient(160deg, rgba(8,8,25,0.85), rgba(15,15,40,0.9)); border-radius:18px; border:1px solid rgba(255,215,0,0.2); display:none; box-shadow:0 20px 50px rgba(0,0,0,0.7); position:relative; overflow:hidden; }
+        /* ===== 2. کادر اطلاعات (زیر کارت) ===== */
+        #fullInfo { 
+            width: 100%; 
+            padding:15px 14px; 
+            background:linear-gradient(160deg, rgba(8,8,25,0.85), rgba(15,15,40,0.9)); 
+            border-radius:18px; 
+            border:1px solid rgba(255,215,0,0.2); 
+            display:none; 
+            box-shadow:0 20px 50px rgba(0,0,0,0.7); 
+            position:relative; 
+            overflow:hidden; 
+            margin-bottom: 15px; 
+        }
         #fullInfo.show { display:block; animation:fadeSlideUp 0.4s ease; }
+        @keyframes fadeSlideUp { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:translateY(0); } }
+        
         #fullInfo h3 { color:#ffd700; margin-bottom:10px; text-align:center; font-size:14px; letter-spacing:2px; position:relative; z-index:1; }
-        #infoContent { font-family:'Courier New',monospace; font-size:10px; line-height:1.9; color:#ffd700; position:relative; z-index:1; }
+        #infoContent { font-family:'Courier New',monospace; font-size:11px; line-height:1.9; color:#ffd700; position:relative; z-index:1; }
         #infoContent div { padding:2px 6px; border-bottom:1px solid rgba(255,215,0,0.04); display:flex; justify-content:space-between; align-items:center; border-radius:5px; }
         #infoContent span { font-weight:bold; text-align:right; color:#00e676; text-shadow:0 0 8px rgba(0,230,118,0.1); }
+
+        /* ===== 3. نوار وضعیت ===== */
+        .status-bar { 
+            width: 100%; 
+            padding:12px; 
+            background:rgba(0,0,0,0.6); 
+            border-radius:14px; 
+            text-align:center; 
+            border:1px solid rgba(255,255,255,0.1); 
+            margin-bottom: 15px; 
+        }
+        #statusText { font-size:14px; font-weight:600; color:#aaa; letter-spacing:1px; }
+
+        /* ===== 4. هدر و آیکون NFC (وسط) ===== */
+        .center-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            /* این دو خط باعث می‌شوند وقتی کارت مخفی است، دکمه بیاید وسط، و وقتی کارت باز شد، به پایین هل داده شود */
+            margin-top: auto; 
+            margin-bottom: auto;
+            padding-top: 20px;
+        }
+
+        .app-header { text-align: center; margin-bottom: 10px; display: flex; flex-direction: column; align-items: center; }
+        .title-container { display: flex; align-items: center; justify-content: center; gap: 10px; }
+        .nfc-icon-svg { width: 30px; height: 30px; fill: none; stroke: #ffffff; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; transition: stroke 0.3s ease; }
+        .app-title-new { font-family: 'Poppins', sans-serif; font-size: 28px; font-weight: 800; color: #ffffff; letter-spacing: 1px; text-transform: uppercase; text-shadow: 0 2px 4px rgba(0,0,0,0.5); transition: color 0.3s ease, text-shadow 0.3s ease; }
+        .green-mode .app-title-new { color: #00C851; text-shadow: 0 0 15px rgba(0, 200, 81, 0.5); }
+        .green-mode .nfc-icon-svg { stroke: #00C851; }
+
+        .led-indicator { width: 12px; height: 12px; border-radius: 50%; margin: 10px auto 0; background-color: #ff3333; box-shadow: 0 0 10px #ff3333, 0 0 20px #ff3333; transition: all 0.3s ease; }
+        .led-indicator.green { background-color: #00C851; box-shadow: 0 0 10px #00C851, 0 0 20px #00C851; }
+
+        .nfc-btn-wrapper { 
+            position: relative; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            width: 100%; 
+            margin: 15px 0; 
+            animation: floatUpDown 2.5s ease-in-out infinite; 
+        }
+        @keyframes floatUpDown { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
         
+        /* بزرگ تر شدن دکمه NFC */
+        .nfc-image-btn { 
+            width: 75%; 
+            max-width: 260px; 
+            height: auto; 
+            cursor: pointer; 
+            border-radius: 24px; 
+            transition: transform 0.1s ease, filter 0.3s ease; 
+            -webkit-tap-highlight-color: transparent; 
+            filter: drop-shadow(0 10px 20px rgba(0, 150, 255, 0.5)); 
+        }
+        .nfc-image-btn:active { transform: scale(0.90) translateY(5px); filter: drop-shadow(0 5px 15px rgba(0, 150, 255, 0.8)); }
+
+        /* ===== نوتیفیکیشن ===== */
         .notification-toast { position:fixed; bottom:25px; left:50%; transform:translateX(-50%); background:linear-gradient(145deg,#1a1a3e,#0d0d24); border:1px solid rgba(255,215,0,0.2); border-radius:14px; padding:14px 24px; min-width:180px; text-align:center; z-index:9999; display:none; }
         .notification-toast.show { display:block; }
         .notif-balance { font-size:24px; font-weight:800; color:#4caf50; margin:3px 0; }
         .notification-toast p { color:rgba(255,255,255,0.5); font-size:10px; }
 
+        /* ===== کیبورد 3D ===== */
         .pin-overlay { display:none; position:fixed; top:0; left:0; width:100%; height:100%; z-index:99999; justify-content:center; align-items:center; flex-direction:column; background: rgba(0, 0, 0, 0.6); backdrop-filter: blur(3px); }
         .pin-overlay.active { display:flex !important; }
 
@@ -123,42 +206,13 @@
         
         .btn-cancel { width: 100%; margin-top: 15px; height: 50px; background: linear-gradient(180deg, #b71c1c, #7f0000); border-radius: 15px; color: #fff; font-size: 16px; font-weight: 700; letter-spacing: 1px; display: flex; justify-content: center; align-items: center; gap: 8px; border: 1px solid rgba(255, 215, 0, 0.5); cursor: pointer; box-shadow: 0 6px 0 #3e0000, 0 8px 15px rgba(0,0,0,0.6), 0 0 10px rgba(255, 215, 0, 0.1); transition: all 0.1s ease; -webkit-tap-highlight-color: transparent; user-select: none; }
         .btn-cancel:active { transform: translateY(6px); box-shadow: 0 0px 0 #3e0000, 0 2px 5px rgba(0,0,0,0.6), 0 0 20px rgba(255, 215, 0, 0.6); background: linear-gradient(180deg, #e53935, #b71c1c); }
-
-        @media (max-width:400px) {
-            .container { padding:15px 10px; }
-            .nfc-image-btn { width: 75%; }
-            .app-title-new { font-size: 24px; }
-            .nfc-icon-svg { width: 26px; height: 26px; }
-            .key-btn { height: 55px; font-size: 22px; }
-            .pin-dialog-container { padding: 15px 10px; }
-            .pin-dialog-inner { padding: 15px 10px; }
-        }
     </style>
 </head>
 <body>
 
 <div class="container">
-    <div class="app-header" id="header-area">
-        <div class="title-container">
-            <svg class="nfc-icon-svg" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                <path d="M6 8.32a7.43 7.43 0 0 1 0 7.36"/>
-                <path d="M9.46 6.21a11.76 11.76 0 0 1 0 11.58"/>
-                <path d="M12.91 4.1a16.08 16.08 0 0 1 0 15.8"/>
-                <path d="M16.37 2a20.4 20.4 0 0 1 0 20"/>
-            </svg>
-            <h1 class="app-title-new">NFC PHONE READER</h1>
-        </div>
-        <div id="led-indicator" class="led-indicator"></div>
-    </div>
-
-    <div class="nfc-btn-wrapper">
-        <img src="images/nfc-bg.png" alt="" class="nfc-image-btn" id="nfc-btn" onclick="startReading()">
-    </div>
-
-    <div class="status-bar">
-        <span id="statusText">🔒 Ready to Scan</span>
-    </div>
-
+    
+    <!-- 1. کارت بانکی (بالاترین) -->
     <div id="bankCard" class="bank-card">
         <div class="bank-name">COMMERZBANK</div>
         <div class="vip-gold">VIP GOLD</div>
@@ -172,11 +226,38 @@
         <div id="feeNotice" class="fee-notice">💰 €1.00 fee deducted</div>
     </div>
 
+    <!-- 2. اطلاعات کارت (زیر کارت) -->
     <div id="fullInfo">
         <h3>📋 Card Information</h3>
         <div id="infoContent"></div>
     </div>
 
+    <!-- 3. نوار وضعیت -->
+    <div class="status-bar">
+        <span id="statusText">🔒 Ready to Scan</span>
+    </div>
+
+    <!-- 4. لوگو و دکمه NFC (وسط صفحه) -->
+    <div class="center-wrapper">
+        <div class="app-header" id="header-area">
+            <div class="title-container">
+                <svg class="nfc-icon-svg" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M6 8.32a7.43 7.43 0 0 1 0 7.36"/>
+                    <path d="M9.46 6.21a11.76 11.76 0 0 1 0 11.58"/>
+                    <path d="M12.91 4.1a16.08 16.08 0 0 1 0 15.8"/>
+                    <path d="M16.37 2a20.4 20.4 0 0 1 0 20"/>
+                </svg>
+                <h1 class="app-title-new">NFC PHONE READER</h1>
+            </div>
+            <div id="led-indicator" class="led-indicator"></div>
+        </div>
+
+        <div class="nfc-btn-wrapper">
+            <img src="images/nfc-bg.png" alt="" class="nfc-image-btn" id="nfc-btn" onclick="startReading()">
+        </div>
+    </div>
+
+    <!-- نوتیفیکیشن -->
     <div id="notification" class="notification-toast">
         <p>🏦 COMMERZBANK</p>
         <div class="notif-balance" id="notifBalance">€0</div>
@@ -471,7 +552,6 @@ async function startReading() {
             
             currentEmpId = empId;
             
-            // 🌟 سبز شدن فوری قبل از درخواست شبکه
             if(led) led.classList.add('green');
             if(header) header.classList.add('green-mode');
             updateStatus('✅ Card Detected!', '#4caf50');
@@ -487,7 +567,6 @@ async function startReading() {
                 
                 employeeData = snap.val();
                 
-                // کاهش زمان انتظار برای باز شدن سریع کیبورد (رفع هنگ)
                 setTimeout(() => {
                     updateStatus('🔐 Enter PIN', '#ffd700');
                     showPinDialog();
