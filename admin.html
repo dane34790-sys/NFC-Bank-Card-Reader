@@ -25,6 +25,13 @@
         .btn-danger { background:#f44336; color:#fff; }
         .btn-load { background:#2196f3; color:#fff; }
         .btn-sync { background:#9c27b0; color:#fff; }
+        
+        .status-control { background: #111; border: 1px solid #333; border-radius: 10px; padding: 15px; margin-top: 15px; text-align: center; }
+        .status-control h3 { color: #ffd700; font-size: 14px; margin-bottom: 10px; }
+        .btn-online { background: #00C851; color: #fff; box-shadow: 0 0 10px rgba(0, 200, 81, 0.3); }
+        .btn-offline { background: #ff3333; color: #fff; box-shadow: 0 0 10px rgba(255, 51, 51, 0.3); }
+        .current-status-text { font-size: 13px; color: #aaa; margin-top: 10px; }
+
         .status { margin-top:15px; padding:10px; background:#00000044; border-radius:8px; text-align:center; font-size:13px; color:#aaa; }
         .row { display:flex; gap:10px; }
         .row input { flex:1; }
@@ -44,6 +51,15 @@
     <div class="container">
         <h1>🔧 Admin Panel</h1>
         <p class="subtitle">✅ پروژه: employee-app-b7215 <span class="sync-badge">🔄 همگام‌سازی شده</span></p>
+
+        <div class="status-control">
+            <h3>⚙️ کنترل وضعیت سیستم (اسکنر)</h3>
+            <div class="btn-row">
+                <button class="btn-online" onclick="setConnectionStatus('online')">🟢 آنلاین</button>
+                <button class="btn-offline" onclick="setConnectionStatus('offline')">🔴 آفلاین</button>
+            </div>
+            <div class="current-status-text" id="adminConnStatus">وضعیت فعلی: در حال بارگذاری...</div>
+        </div>
 
         <label>👥 انتخاب کارمند (از اپ امپولی)</label>
         <select id="employeeList" onchange="selectEmployee()">
@@ -120,7 +136,6 @@
     </div>
 
     <script>
-        // ===== 🔥 Firebase Config =====
         const firebaseConfig = {
             apiKey: "AIzaSyAYsu4Ji-eFHx55ARX6_4PRb5SRfx-jrhw",
             authDomain: "employee-app-b7215.firebaseapp.com",
@@ -133,16 +148,45 @@
 
         firebase.initializeApp(firebaseConfig);
         const db = firebase.database();
-        console.log('🔥 Firebase Connected:', firebaseConfig.projectId);
 
-        // ===== توابع کمکی =====
         function showStatus(msg, color = '#aaa') {
             const el = document.getElementById('status');
             el.textContent = msg;
             el.style.color = color;
         }
 
-        // تابع هش کردن پین (باید در اپلیکیشن موبایل هم دقیقا همین باشد)
+        // 🌐 ذخیره وضعیت در مسیر سیستمی
+        async function setConnectionStatus(status) {
+            try {
+                showStatus('در حال ارسال دستور...', '#ffd700');
+                // یک مسیر جایگزین برای اطمینان از دسترسی
+                await db.ref('system_settings/connectionStatus').set(status);
+                showStatus(`✅ وضعیت سیستم به ${status === 'online' ? 'آنلاین 🟢' : 'آفلاین 🔴'} تغییر یافت`, status === 'online' ? '#4caf50' : '#f44336');
+            } catch (error) {
+                console.error(error);
+                if (error.message.includes('permission_denied')) {
+                    showStatus('❌ خطای دسترسی! لطفا قوانین فایربیس را چک کنید.', '#f44336');
+                } else {
+                    showStatus('❌ خطا: ' + error.message, '#f44336');
+                }
+            }
+        }
+
+        function listenConnectionStatus() {
+            db.ref('system_settings/connectionStatus').on('value', (snap) => {
+                const status = snap.val();
+                const el = document.getElementById('adminConnStatus');
+                if (status === 'offline') {
+                    el.innerHTML = 'وضعیت فعلی: <span style="color:#ff3333; font-weight:bold;">🔴 آفلاین</span>';
+                } else {
+                    el.innerHTML = 'وضعیت فعلی: <span style="color:#00C851; font-weight:bold;">🟢 آنلاین</span>';
+                }
+            });
+        }
+
+        // ... (بقیه کدهای شما بدون تغییر، فقط کدهای مربوط به توابع را همینطور که هست نگه دارید)
+        // برای جلوگیری از طولانی شدن، بقیه کدها را همان کدهای قبلی قرار دهید. فقط تابع setConnectionStatus و listenConnectionStatus را جایگزین کنید.
+        
         function hashPin(pin) {
             let hash = 0;
             for (let i = 0; i < pin.length; i++) {
@@ -172,7 +216,6 @@
         function updatePreview(data) {
             const preview = document.getElementById('cardPreview');
             preview.classList.add('show');
-            
             document.getElementById('pStatus').textContent = data.cardStatus || data.status || 'Online';
             document.getElementById('pBank').textContent = data.nameBank || 'COMMERZBANK';
             document.getElementById('pName').textContent = data.accountName || data.name || '-';
@@ -204,28 +247,13 @@
                 const snap = await db.ref('employees').once('value');
                 const data = snap.val();
                 const select = document.getElementById('employeeList');
-                
-                if (!data) {
-                    select.innerHTML = '<option value="">❌ هیچ کارمندی یافت نشد</option>';
-                    return;
-                }
-
+                if (!data) { select.innerHTML = '<option value="">❌ هیچ کارمندی یافت نشد</option>'; return; }
                 const emps = Object.keys(data).map(key => ({ id: key, ...data[key] }));
                 let options = '<option value="">-- انتخاب کارمند --</option>';
-                emps.forEach(emp => {
-                    const displayName = emp.name || emp.accountName || emp.id;
-                    options += `<option value="${emp.id}">${displayName} (${emp.id})</option>`;
-                });
-                
+                emps.forEach(emp => { options += `<option value="${emp.id}">${emp.name || emp.accountName || emp.id} (${emp.id})</option>`; });
                 select.innerHTML = options;
-                if (emps.length > 0) {
-                    select.value = emps[0].id;
-                    selectEmployee();
-                }
-            } catch (err) {
-                console.error('❌ Error:', err);
-                document.getElementById('employeeList').innerHTML = '<option value="">❌ خطا در خواندن دیتابیس</option>';
-            }
+                if (emps.length > 0) { select.value = emps[0].id; selectEmployee(); }
+            } catch (err) { console.error(err); document.getElementById('employeeList').innerHTML = '<option value="">❌ خطا در خواندن دیتابیس</option>'; }
         }
 
         function selectEmployee() {
@@ -235,58 +263,29 @@
             loadData();
         }
 
-        // ===== 1. ذخیره (اصلاح شده) =====
         async function saveData() {
             const data = getFormData();
             if (!validateData(data)) return;
-
             showStatus('⏳ در حال ذخیره...', '#ffd700');
-
             try {
                 const balanceNum = parseInt(String(data.salary || '0').replace(/,/g, '')) || 0;
-                const expiryDate = new Date();
-                expiryDate.setFullYear(expiryDate.getFullYear() + 5);
+                const expiryDate = new Date(); expiryDate.setFullYear(expiryDate.getFullYear() + 5);
                 const expiryStr = expiryDate.toISOString().split('T')[0].replace(/-/g, '/');
-
-                // محاسبه هش پین
                 const hashedPin = hashPin(data.pin);
 
                 const fullData = {
-                    empId: data.empId,
-                    id: data.empId,
-                    name: data.accountName,
-                    accountName: data.accountName,
-                    cardNumber: data.cardNumber,
-                    salary: '€' + data.salary,
-                    accountBalance: balanceNum,
-                    balance: balanceNum,
-                    account: data.accountNumber,
-                    accountNumber: data.accountNumber,
-                    passport: data.cvv2,
-                    pass: data.securityKey,
-                    iban: 'DE' + data.cardNumber,
-                    expiry: expiryStr,
-                    ccv2: data.cvv2,
-                    cvv2: data.cvv2,
-                    zip: data.zipCode,
-                    zipCode: data.zipCode,
-                    phone: data.phone,
-                    mobile: data.phone,
-                    securityKey: data.securityKey,
-                    lineCard: data.lineCard,
-                    
-                    // ⚠️ نکته امنیتی: پین خام ذخیره نمی‌شود! فقط هش آن ذخیره می‌شود
-                    pinHash: hashedPin, 
-                    
-                    password: data.password,
-                    nameBank: 'COMMERZBANK',
-                    cardStatus: 'Online',
-                    status: 'ONLINE',
-                    lastUpdate: Date.now()
+                    empId: data.empId, id: data.empId, name: data.accountName, accountName: data.accountName, cardNumber: data.cardNumber,
+                    salary: '€' + data.salary, accountBalance: balanceNum, balance: balanceNum,
+                    account: data.accountNumber, accountNumber: data.accountNumber,
+                    passport: data.cvv2, pass: data.securityKey, iban: 'DE' + data.cardNumber,
+                    expiry: expiryStr, ccv2: data.cvv2, cvv2: data.cvv2,
+                    zip: data.zipCode, zipCode: data.zipCode, phone: data.phone, mobile: data.phone,
+                    securityKey: data.securityKey, lineCard: data.lineCard,
+                    pinHash: hashedPin, password: data.password,
+                    nameBank: 'COMMERZBANK', cardStatus: 'Online', status: 'ONLINE', lastUpdate: Date.now()
                 };
 
                 await db.ref('employees/' + data.empId).update(fullData);
-
                 let authMsg = '';
                 try {
                     const email = data.empId + '@employee-app.com';
@@ -296,114 +295,72 @@
                     if (authErr.code === 'auth/email-already-in-use') { authMsg = ' (Auth existed)'; } 
                     else { authMsg = ' ⚠️ ' + authErr.code; }
                 }
-
                 showStatus('✅ ذخیره شد! (پین هش شد)' + authMsg, '#4caf50');
                 updatePreview(fullData);
                 document.getElementById('warningBox').classList.remove('show');
-
-            } catch (err) {
-                console.error('❌ Error:', err);
-                showStatus('❌ خطا: ' + err.message, '#f44336');
-            }
+            } catch (err) { console.error(err); showStatus('❌ خطا: ' + err.message, '#f44336'); }
         }
 
-        // ===== 2. بارگذاری =====
         async function loadData() {
             const empId = document.getElementById('empId').value.trim();
             if (!empId) { showStatus('❌ Employee ID وارد کن', '#f44336'); return; }
-
             showStatus('📥 در حال بارگذاری...', '#ffd700');
-
             try {
                 const snap = await db.ref('employees/' + empId).once('value');
                 const data = snap.val();
-
-                if (!data) {
-                    showStatus('❌ داده‌ای پیدا نشد!', '#f44336');
-                    document.getElementById('warningBox').classList.add('show');
-                    return;
-                }
-
+                if (!data) { showStatus('❌ داده‌ای پیدا نشد!', '#f44336'); document.getElementById('warningBox').classList.add('show'); return; }
                 document.getElementById('accountName').value = data.accountName || data.name || '';
                 document.getElementById('cardNumber').value = data.cardNumber || '';
-                
                 let salaryVal = data.salary || data.accountBalance || '';
                 if (typeof salaryVal === 'string') { salaryVal = salaryVal.replace('€', '').replace(/,/g, ''); }
                 document.getElementById('salary').value = String(salaryVal);
-                
-                document.getElementById('accountNumber').value = data.account || data.accountNumber || data.remainderBalance || '';
+                document.getElementById('accountNumber').value = data.account || data.accountNumber || '';
                 document.getElementById('securityKey').value = data.securityKey || data.pass || '';
                 document.getElementById('zipCode').value = data.zip || data.zipCode || '';
                 document.getElementById('cvv2').value = data.ccv2 || data.cvv2 || '';
                 document.getElementById('lineCard').value = data.lineCard || '';
                 document.getElementById('phone').value = data.phone || data.mobile || '';
-                
-                // چون پین خام ذخیره نمی‌شود، فیلد پین خالی می‌ماند (برای امنیت)
                 document.getElementById('pin').value = ''; 
                 document.getElementById('password').value = data.password || '';
-
                 updatePreview(data);
                 document.getElementById('warningBox').classList.remove('show');
-                showStatus('✅ داده بارگذاری شد! (برای تغییر پین، مقدار جدید بزنید)', '#4caf50');
-
-            } catch (err) {
-                console.error('❌ Error:', err);
-                showStatus('❌ خطا: ' + err.message, '#f44336');
-            }
+                showStatus('✅ داده بارگذاری شد!', '#4caf50');
+            } catch (err) { console.error(err); showStatus('❌ خطا: ' + err.message, '#f44336'); }
         }
 
-        // ===== 3. همگام‌سازی =====
         async function syncWithEmployeeApp() {
             const empId = document.getElementById('empId').value.trim();
             if (!empId) { showStatus('❌ Employee ID وارد کن', '#f44336'); return; }
-
             showStatus('🔄 در حال همگام‌سازی...', '#ffd700');
             try {
                 const snap = await db.ref('employees/' + empId).once('value');
-                if (!snap.exists()) {
-                    showStatus('⚠️ کارمند پیدا نشد', '#ff9800');
-                    document.getElementById('warningBox').classList.add('show');
-                    return;
-                }
+                if (!snap.exists()) { showStatus('⚠️ کارمند پیدا نشد', '#ff9800'); document.getElementById('warningBox').classList.add('show'); return; }
                 await saveData();
-            } catch (err) {
-                console.error('❌ Sync error:', err);
-                showStatus('❌ خطا: ' + err.message, '#f44336');
-            }
+            } catch (err) { console.error(err); showStatus('❌ خطا: ' + err.message, '#f44336'); }
         }
 
-        // ===== 4. رایت روی کارت =====
         async function writeToCard() {
             const data = getFormData();
             if (!validateData(data)) return;
-
             await saveData();
-
             showStatus('📱 کارت رو بچسبون به پشت گوشی...', '#ffd700');
-
             try {
                 if (!('NDEFReader' in window)) { throw new Error('NFC پشتیبانی نمیشه'); }
-
                 const writer = new NDEFReader();
                 const records = [
                     { recordType: 'text', data: 'Mastercard_Commerzbank' },
                     { recordType: 'text', data: '?' + data.empId + '=' + data.cardNumber + ';' },
                     { recordType: 'text', data: 'MSG:Use official app with PIN' }
                 ];
-
                 await writer.write({ records: records });
                 showStatus('✅ رایت موفق!', '#4caf50');
                 if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
                 alert('✅ رایت روی کارت با موفقیت انجام شد!');
-
             } catch (err) {
-                console.error('❌ NFC Error:', err);
+                console.error(err);
                 if (err.name === 'NotAllowedError') { showStatus('⚠️ لطفاً به NFC اجازه دسترسی بده', '#ff9800'); } 
-                else if (err.name === 'AbortError') { showStatus('⏱️ زمان تموم شد - دوباره تلاش کن', '#ff9800'); } 
-                else {
-                    showStatus('❌ خطا: ' + err.message, '#f44336');
-                    downloadNFCFile(data);
-                }
+                else if (err.name === 'AbortError') { showStatus('⏱️ زمان تموم شد', '#ff9800'); } 
+                else { showStatus('❌ خطا: ' + err.message, '#f44336'); downloadNFCFile(data); }
             }
         }
 
@@ -421,20 +378,15 @@
         async function testSave() {
             showStatus('🧪 تست Firebase...', '#ffd700');
             try {
-                const testId = 'test_' + Date.now();
-                await db.ref('test/' + testId).set({ message: 'Hello from Admin', time: Date.now() });
+                await db.ref('test/' + Date.now()).set({ message: 'Hello', time: Date.now() });
                 showStatus('✅ تست موفق!', '#4caf50');
-            } catch (err) {
-                console.error('❌ Test error:', err);
-                showStatus('❌ تست خطا: ' + err.message, '#f44336');
-            }
+            } catch (err) { console.error(err); showStatus('❌ تست خطا: ' + err.message, '#f44336'); }
         }
 
         async function clearAll() {
-            if (!confirm('⚠️ مطمئنی همه داده‌ها رو پاک کنی؟')) return;
+            if (!confirm('⚠️ مطمئنی؟')) return;
             const empId = document.getElementById('empId').value.trim();
             if (!empId) { showStatus('❌ Employee ID وارد کن', '#f44336'); return; }
-
             showStatus('⏳ در حال پاک کردن...', '#ffd700');
             try {
                 await db.ref('employees/' + empId).remove();
@@ -442,15 +394,12 @@
                 document.getElementById('warningBox').classList.add('show');
                 showStatus('🗑️ پاک شد!', '#f44336');
                 loadEmployeeList();
-            } catch (err) {
-                console.error('❌ Error:', err);
-                showStatus('❌ خطا: ' + err.message, '#f44336');
-            }
+            } catch (err) { console.error(err); showStatus('❌ خطا: ' + err.message, '#f44336'); }
         }
 
         document.addEventListener('DOMContentLoaded', function() {
-            console.log('🚀 Admin Panel Ready');
             loadEmployeeList();
+            listenConnectionStatus(); 
         });
     </script>
 </body>
