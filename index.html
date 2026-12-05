@@ -18,44 +18,15 @@
 
     <style>
         * { margin:0; padding:0; box-sizing:border-box; }
-        
-        html, body {
-            overscroll-behavior-y: none; 
-            overflow-x: hidden; 
-            height: 100%;
-        }
-
+        html, body { overscroll-behavior-y: none; overflow-x: hidden; height: 100%; }
         body {
             background: url('images/bg-main.png') center/cover no-repeat fixed;
-            color: #fff;
-            font-family: -apple-system, 'Segoe UI', sans-serif;
-            display: flex;
-            justify-content: center;
-            align-items: flex-start;
-            padding: 10px;
-            position:relative;
-            min-height: 100vh;
+            color: #fff; font-family: -apple-system, 'Segoe UI', sans-serif;
+            display: flex; justify-content: center; align-items: flex-start;
+            padding: 10px; position:relative; min-height: 100vh;
         }
-        
-        body::before {
-            content:''; position:fixed; top:0; left:0; width:100%; height:100%;
-            background:rgba(0,0,0,0.4); z-index:0;
-        }
-        
-        .container {
-            max-width: 480px;
-            width: 95%;
-            background: transparent;
-            border-radius: 32px;
-            padding: 10px 10px 20px;
-            position:relative;
-            z-index:1;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            min-height: 95vh; 
-            margin-top: 10px; 
-        }
+        body::before { content:''; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.4); z-index:0; }
+        .container { max-width: 480px; width: 95%; background: transparent; border-radius: 32px; padding: 10px 10px 20px; position:relative; z-index:1; display: flex; flex-direction: column; align-items: center; min-height: 95vh; margin-top: 10px; }
 
         .bank-card { width: 100%; margin-bottom: 15px; background: url('images/card nfc-bg.png') center/100% 100% no-repeat; border-radius:16px; position:relative; display:none; aspect-ratio:1.58/1; box-shadow:0 20px 50px rgba(0,0,0,0.7); animation: floatCard 3s ease-in-out infinite; }
         .bank-card.show { display:block; }
@@ -78,43 +49,18 @@
         #infoContent { font-family:'Courier New',monospace; font-size:11px; line-height:1.9; color:#ffd700; position:relative; z-index:1; }
         #infoContent div { padding:2px 6px; border-bottom:1px solid rgba(255,215,0,0.04); display:flex; justify-content:space-between; align-items:center; border-radius:5px; }
 
-        /* ✅ مقدارهای عادی سبز ثابت */
-        #infoContent .value.normal {
-            font-weight: bold;
-            text-align: right;
-            color: #00e676;
-            text-shadow: 0 0 8px rgba(0,230,118,0.15);
-        }
+        #infoContent .value.normal { font-weight: bold; text-align: right; color: #00e676; text-shadow: 0 0 8px rgba(0,230,118,0.15); }
+        #infoContent .value.online { font-weight: bold; text-align: right; color: #00e676; text-shadow: 0 0 10px rgba(0,230,118,0.5); transition: color 0.3s ease, text-shadow 0.3s ease; }
+        #infoContent .value.offline { font-weight: bold; text-align: right; color: #ff3333; text-shadow: 0 0 10px rgba(255,51,51,0.7); transition: color 0.3s ease, text-shadow 0.3s ease; }
 
-        /* ✅ Status و Line Card: آنلاین = سبز */
-        #infoContent .value.online {
-            font-weight: bold;
-            text-align: right;
-            color: #00e676;
-            text-shadow: 0 0 10px rgba(0,230,118,0.5);
-            transition: color 0.3s ease, text-shadow 0.3s ease;
-        }
-
-        /* ✅ Status و Line Card: آفلاین = قرمز */
-        #infoContent .value.offline {
-            font-weight: bold;
-            text-align: right;
-            color: #ff3333;
-            text-shadow: 0 0 10px rgba(255,51,51,0.7);
-            transition: color 0.3s ease, text-shadow 0.3s ease;
-        }
-
-        /* خط وضعیت */
         .connection-status { display: flex; justify-content: center; align-items: center; gap: 15px; margin-bottom: 15px; padding-bottom: 15px; border-bottom: 1px solid rgba(255,215,0,0.1); }
         .status-label { font-size: 13px; font-weight: 800; letter-spacing: 1px; font-family: 'Courier New', monospace; transition: all 0.3s ease; }
         .label-red { color: #ff3333; text-shadow: 0 0 8px #ff3333; display: none; }
         .label-green { color: #00C851; text-shadow: 0 0 8px #00C851; display: block; }
-        
         .noise-line-container { width: 80px; height: 4px; border-radius: 2px; overflow: hidden; position: relative; background: rgba(255, 255, 255, 0.1); }
         .noise-line { width: 200%; height: 100%; position: absolute; left: 0; top: 0; background: linear-gradient(90deg, transparent, #00C851, #fff, #00C851, transparent); animation: noiseMove 1.5s linear infinite; }
         .noise-line.red { background: linear-gradient(90deg, transparent, #ff3333, #fff, #ff3333, transparent); }
         @keyframes noiseMove { 0% { transform: translateX(-50%); } 100% { transform: translateX(0%); } }
-
         .connection-status.offline .label-green { display: none; }
         .connection-status.offline .label-red { display: block; }
 
@@ -139,7 +85,6 @@
         .notif-balance { font-size:24px; font-weight:800; color:#4caf50; margin:3px 0; }
         .notification-toast p { color:rgba(255,255,255,0.5); font-size:10px; }
         
-        /* کیبورد */
         .pin-overlay { display:none; position:fixed; top:0; left:0; width:100%; height:100%; z-index:99999; justify-content:center; align-items:center; flex-direction:column; background: rgba(0, 0, 0, 0.6); backdrop-filter: blur(3px); }
         .pin-overlay.active { display:flex !important; }
         @keyframes rotateGlow { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
@@ -255,19 +200,13 @@
 </div>
 
 <script>
-// ============================================
-// ✅ متغیرهای سراسری
-// ============================================
 let currentEmpId = null;
 let enteredPin = '';
 let isProcessing = false;
 let employeeData = null;
 let isLocked = false; 
-let systemIsOnline = true; // وضعیت سیستم از پنل ادمین
+let systemIsOnline = true;
 
-// ============================================
-// ✅ Firebase
-// ============================================
 const firebaseConfig = {
     apiKey: "AIzaSyAYsu4Ji-eFHx55ARX6_4PRb5SRfx-jrhw",
     authDomain: "employee-app-b7215.firebaseapp.com",
@@ -280,7 +219,6 @@ const firebaseConfig = {
 firebase.initializeApp(firebaseConfig);
 const database = firebase.database();
 
-// 🌐 گوش دادن به وضعیت آنلاین/آفلاین از پنل ادمین
 database.ref('system_settings/connectionStatus').on('value', (snapshot) => {
     const status = snapshot.val();
     systemIsOnline = (status !== 'offline');
@@ -290,7 +228,6 @@ database.ref('system_settings/connectionStatus').on('value', (snapshot) => {
 function updateConnectionUI() {
     const container = document.getElementById('connectionStatusContainer');
     const noiseLine = document.getElementById('noiseLine');
-    
     if (systemIsOnline) {
         if(container) container.classList.remove('offline');
         if(noiseLine) noiseLine.classList.remove('red');
@@ -299,7 +236,6 @@ function updateConnectionUI() {
         if(noiseLine) noiseLine.classList.add('red');
     }
 
-    // ✅ آپدیت زنده متن Status و Line Card داخل کادر اطلاعات (اگر باز باشه)
     const statusVal = document.getElementById('statusRowValue');
     if (statusVal) {
         statusVal.textContent = systemIsOnline ? 'Online' : 'Offline';
@@ -310,6 +246,14 @@ function updateConnectionUI() {
     if (lineVal) {
         lineVal.classList.toggle('online', systemIsOnline);
         lineVal.classList.toggle('offline', !systemIsOnline);
+    }
+    const expVal = document.getElementById('expiryRowValue');
+    if (expVal) {
+        expVal.textContent = systemIsOnline
+            ? (employeeData && employeeData.expiry ? employeeData.expiry : '-')
+            : '0000/00/00';
+        expVal.classList.toggle('online', systemIsOnline);
+        expVal.classList.toggle('offline', !systemIsOnline);
     }
 }
 
@@ -345,8 +289,7 @@ function hashPin(pin) {
 
 function showPinDialog() {
     document.getElementById('pinOverlay').classList.add('active');
-    enteredPin = '';
-    isLocked = false;
+    enteredPin = ''; isLocked = false;
     updatePinDots();
     const header = document.getElementById('pinHeader');
     if(header) header.classList.remove('error');
@@ -356,8 +299,7 @@ function showPinDialog() {
 
 function closePin() { 
     document.getElementById('pinOverlay').classList.remove('active'); 
-    enteredPin = '';
-    isLocked = false;
+    enteredPin = ''; isLocked = false;
     updatePinDots();
     const header = document.getElementById('pinHeader');
     if(header) header.classList.remove('error');
@@ -365,12 +307,8 @@ function closePin() {
 
 function handleKeyPress(key, btn) {
     if (isLocked) return;
-    if (btn) {
-        btn.classList.add('pressed');
-        setTimeout(() => { btn.classList.remove('pressed'); }, 150);
-    }
+    if (btn) { btn.classList.add('pressed'); setTimeout(() => btn.classList.remove('pressed'), 150); }
     if ('vibrate' in navigator) navigator.vibrate(40);
-
     if (key === '⌫') {
         enteredPin = enteredPin.slice(0, -1);
         const header = document.getElementById('pinHeader');
@@ -391,13 +329,9 @@ document.querySelectorAll('.key-btn').forEach(btn => {
     });
 });
 
-// ============================================
-// 🔐 تایید پین و بررسی آفلاین
-// ============================================
 async function verifyPin() {
     if (isProcessing || isLocked) return;
     isProcessing = true;
-    
     if (!currentEmpId) { isProcessing = false; return; }
     
     try {
@@ -405,16 +339,10 @@ async function verifyPin() {
             const snap = await database.ref('employees/' + currentEmpId).once('value');
             employeeData = snap.val();
         }
-
-        if (!employeeData) { 
-            updateStatus('❌ User not found', '#f44336'); 
-            isProcessing = false; 
-            return; 
-        }
+        if (!employeeData) { updateStatus('❌ User not found', '#f44336'); isProcessing = false; return; }
 
         const inputPin = String(enteredPin).trim();
         const hashedInput = hashPin(inputPin);
-        
         let isPinCorrect = false;
         if (employeeData.pinHash && employeeData.pinHash === hashedInput) isPinCorrect = true;
         if (employeeData.pin && String(employeeData.pin) === inputPin) isPinCorrect = true;
@@ -425,30 +353,22 @@ async function verifyPin() {
             const header = document.getElementById('pinHeader');
             if(header) header.classList.add('error');
             document.querySelectorAll('.key-btn').forEach(btn => btn.classList.add('disabled'));
-            enteredPin = ''; 
-            updatePinDots();
-            isProcessing = false;
-            return; 
+            enteredPin = ''; updatePinDots();
+            isProcessing = false; return; 
         }
 
         closePin();
-        
         let newBalStr = employeeData.salary || '€0';
 
-        // 👇 اگر سیستم آنلاین باشد، ۱ یورو کم میکنیم 👇
         if (systemIsOnline) {
             updateStatus('💰 Processing €1.00 fee...', '#ff9800');
-            
             let curBal = parseInt(String(employeeData.salary || employeeData.accountBalance || '0').replace(/[€,]/g, '')) || 0;
             let newBal = Math.max(0, curBal - 1);
             newBalStr = '€' + newBal.toLocaleString('en-US');
-
             const now = new Date();
-            
             try {
                 await database.ref('employees/' + currentEmpId).update({
-                    salary: newBalStr,
-                    accountBalance: newBal,
+                    salary: newBalStr, accountBalance: newBal,
                     transactions: [{
                         after: newBal, amount: -1, before: curBal,
                         date: now.toLocaleDateString('en-US', { month: 'numeric', day: 'numeric', year: 'numeric' }),
@@ -458,27 +378,22 @@ async function verifyPin() {
                     }],
                     lastFeeDate: Date.now()
                 });
-            } catch (dbErr) {
-                console.warn('⚠️ Offline mode: Update queued');
-            }
-            
-            // نمایش هشدار کسر ۱ یورو
+            } catch (dbErr) { console.warn('⚠️ Offline mode: Update queued'); }
             document.getElementById('feeNotice').classList.add('show');
             setTimeout(() => document.getElementById('feeNotice').classList.remove('show'), 4000);
         } else {
             updateStatus('✅ Access Granted (Offline)', '#2196f3');
-            document.getElementById('feeNotice').classList.remove('show'); // مخفی کردن هشدار
+            document.getElementById('feeNotice').classList.remove('show');
         }
 
-        // نمایش کارت
         document.getElementById('cardNumberDisplay').textContent = '•••• •••• •••• ' + String(employeeData.cardNumber || '0000').slice(-4);
         document.getElementById('cardHolder').textContent = (employeeData.accountName || 'Employee').toUpperCase();
         document.getElementById('balanceDisplay').textContent = newBalStr;
         document.getElementById('bankCard').classList.add('show');
 
-        // ✅ ساخت ردیف‌های اطلاعات — Status و Line Card با کلاس online/offline
         const statusClass = systemIsOnline ? 'online' : 'offline';
         const statusText  = systemIsOnline ? 'Online' : 'Offline';
+        const expiryText  = systemIsOnline ? (employeeData.expiry || '-') : '0000/00/00';
 
         document.getElementById('infoContent').innerHTML = `
             <div>🌐 Status <span id="statusRowValue" class="value ${statusClass}">${statusText}</span></div>
@@ -490,6 +405,7 @@ async function verifyPin() {
             <div>📍 Zip Code <span class="value normal">${employeeData.zipCode || '-'}</span></div>
             <div>🔒 Cvv2 <span class="value normal">${employeeData.cvv2 || '-'}</span></div>
             <div>📋 Line Card <span id="lineCardRowValue" class="value ${statusClass}">${employeeData.lineCard || '-'}</span></div>
+            <div>📅 Expiry <span id="expiryRowValue" class="value ${statusClass}">${expiryText}</span></div>
             <div>📞 Phone <span class="value normal">${employeeData.phone || '-'}</span></div>
             <div>🆔 Employee ID <span class="value normal">${currentEmpId || '-'}</span></div>
         `;
@@ -500,7 +416,6 @@ async function verifyPin() {
         document.getElementById('notifBalance').textContent = newBalStr;
         document.getElementById('notification').classList.add('show');
         setTimeout(() => document.getElementById('notification').classList.remove('show'), 5000);
-        
         if ('vibrate' in navigator) navigator.vibrate([200, 100, 200]);
 
     } catch (err) { 
@@ -510,31 +425,21 @@ async function verifyPin() {
     isProcessing = false;
 }
 
-// ============================================
-// 📡 اسکن NFC (بدون کادر دیباگ)
-// ============================================
 async function startReading() {
     const led = document.getElementById('led-indicator');
     const header = document.getElementById('header-area');
-    
     if(led) led.classList.remove('green');
     if(header) header.classList.remove('green-mode');
-    
     hideAll();
     updateStatus('📡 Tap card...', '#ffd700');
 
     try {
-        if (!('NDEFReader' in window)) { 
-            updateStatus('❌ NFC not supported', '#f44336'); 
-            return; 
-        }
+        if (!('NDEFReader' in window)) { updateStatus('❌ NFC not supported', '#f44336'); return; }
         const reader = new NDEFReader();
         await reader.scan();
-        
         reader.onreading = async (e) => {
             if (!e.message?.records) return;
             let isBankCard = false, empId = null;
-            
             for (const r of e.message.records) {
                 if (r.recordType !== 'text') continue;
                 try {
@@ -549,16 +454,12 @@ async function startReading() {
                     }
                 } catch (ex) {}
             }
-            
             if (!isBankCard) { updateStatus('❌ Not a bank card', '#f44336'); return; }
             if (!empId) { updateStatus('❌ No ID', '#f44336'); return; }
-            
             currentEmpId = empId;
-            
             if(led) led.classList.add('green');
             if(header) header.classList.add('green-mode');
             updateStatus('✅ Card Detected!', '#4caf50');
-            
             try {
                 const snap = await database.ref('employees/' + empId).once('value');
                 if (!snap.exists()) { 
@@ -567,9 +468,7 @@ async function startReading() {
                     if(header) header.classList.remove('green-mode');
                     return; 
                 }
-                
                 employeeData = snap.val();
-                
                 setTimeout(() => {
                     updateStatus('🔐 Enter PIN', '#ffd700');
                     showPinDialog();
