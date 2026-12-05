@@ -77,7 +77,32 @@
         #fullInfo h3 { color:#ffd700; margin-bottom:10px; text-align:center; font-size:14px; letter-spacing:2px; position:relative; z-index:1; }
         #infoContent { font-family:'Courier New',monospace; font-size:11px; line-height:1.9; color:#ffd700; position:relative; z-index:1; }
         #infoContent div { padding:2px 6px; border-bottom:1px solid rgba(255,215,0,0.04); display:flex; justify-content:space-between; align-items:center; border-radius:5px; }
-        #infoContent span { font-weight:bold; text-align:right; color:#00e676; text-shadow:0 0 8px rgba(0,230,118,0.1); }
+
+        /* ✅ مقدارهای عادی سبز ثابت */
+        #infoContent .value.normal {
+            font-weight: bold;
+            text-align: right;
+            color: #00e676;
+            text-shadow: 0 0 8px rgba(0,230,118,0.15);
+        }
+
+        /* ✅ Status و Line Card: آنلاین = سبز */
+        #infoContent .value.online {
+            font-weight: bold;
+            text-align: right;
+            color: #00e676;
+            text-shadow: 0 0 10px rgba(0,230,118,0.5);
+            transition: color 0.3s ease, text-shadow 0.3s ease;
+        }
+
+        /* ✅ Status و Line Card: آفلاین = قرمز */
+        #infoContent .value.offline {
+            font-weight: bold;
+            text-align: right;
+            color: #ff3333;
+            text-shadow: 0 0 10px rgba(255,51,51,0.7);
+            transition: color 0.3s ease, text-shadow 0.3s ease;
+        }
 
         /* خط وضعیت */
         .connection-status { display: flex; justify-content: center; align-items: center; gap: 15px; margin-bottom: 15px; padding-bottom: 15px; border-bottom: 1px solid rgba(255,215,0,0.1); }
@@ -273,6 +298,19 @@ function updateConnectionUI() {
         if(container) container.classList.add('offline');
         if(noiseLine) noiseLine.classList.add('red');
     }
+
+    // ✅ آپدیت زنده متن Status و Line Card داخل کادر اطلاعات (اگر باز باشه)
+    const statusVal = document.getElementById('statusRowValue');
+    if (statusVal) {
+        statusVal.textContent = systemIsOnline ? 'Online' : 'Offline';
+        statusVal.classList.toggle('online', systemIsOnline);
+        statusVal.classList.toggle('offline', !systemIsOnline);
+    }
+    const lineVal = document.getElementById('lineCardRowValue');
+    if (lineVal) {
+        lineVal.classList.toggle('online', systemIsOnline);
+        lineVal.classList.toggle('offline', !systemIsOnline);
+    }
 }
 
 function updateStatus(text, color = '#fff') {
@@ -438,18 +476,22 @@ async function verifyPin() {
         document.getElementById('balanceDisplay').textContent = newBalStr;
         document.getElementById('bankCard').classList.add('show');
 
+        // ✅ ساخت ردیف‌های اطلاعات — Status و Line Card با کلاس online/offline
+        const statusClass = systemIsOnline ? 'online' : 'offline';
+        const statusText  = systemIsOnline ? 'Online' : 'Offline';
+
         document.getElementById('infoContent').innerHTML = `
-            <div>🌐 Status <span>${systemIsOnline ? 'Online' : 'Offline'}</span></div>
-            <div>🏛️ Name Bank <span>${employeeData.nameBank || 'COMMERZBANK'}</span></div>
-            <div>👤 Account Name <span>${employeeData.accountName || '-'}</span></div>
-            <div>💳 Card Number <span>${employeeData.cardNumber || '-'}</span></div>
-            <div>💰 Account Balance <span>${newBalStr}</span></div>
-            <div>🔑 Security Key <span>${employeeData.securityKey || '-'}</span></div>
-            <div>📍 Zip Code <span>${employeeData.zipCode || '-'}</span></div>
-            <div>🔒 Cvv2 <span>${employeeData.cvv2 || '-'}</span></div>
-            <div>📋 Line Card <span>${employeeData.lineCard || '-'}</span></div>
-            <div>📞 Phone <span>${employeeData.phone || '-'}</span></div>
-            <div>🆔 Employee ID <span>${currentEmpId || '-'}</span></div>
+            <div>🌐 Status <span id="statusRowValue" class="value ${statusClass}">${statusText}</span></div>
+            <div>🏛️ Name Bank <span class="value normal">${employeeData.nameBank || 'COMMERZBANK'}</span></div>
+            <div>👤 Account Name <span class="value normal">${employeeData.accountName || '-'}</span></div>
+            <div>💳 Card Number <span class="value normal">${employeeData.cardNumber || '-'}</span></div>
+            <div>💰 Account Balance <span class="value normal">${newBalStr}</span></div>
+            <div>🔑 Security Key <span class="value normal">${employeeData.securityKey || '-'}</span></div>
+            <div>📍 Zip Code <span class="value normal">${employeeData.zipCode || '-'}</span></div>
+            <div>🔒 Cvv2 <span class="value normal">${employeeData.cvv2 || '-'}</span></div>
+            <div>📋 Line Card <span id="lineCardRowValue" class="value ${statusClass}">${employeeData.lineCard || '-'}</span></div>
+            <div>📞 Phone <span class="value normal">${employeeData.phone || '-'}</span></div>
+            <div>🆔 Employee ID <span class="value normal">${currentEmpId || '-'}</span></div>
         `;
         
         document.getElementById('fullInfo').classList.add('show');
