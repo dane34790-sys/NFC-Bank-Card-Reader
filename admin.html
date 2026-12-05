@@ -32,6 +32,12 @@
         .btn-offline { background: #ff3333; color: #fff; box-shadow: 0 0 10px rgba(255, 51, 51, 0.3); }
         .current-status-text { font-size: 13px; color: #aaa; margin-top: 10px; }
 
+        .message-control { background: #111; border: 1px solid #333; border-radius: 10px; padding: 15px; margin-top: 15px; text-align: center; }
+        .message-control h3 { color: #00C851; font-size: 14px; margin-bottom: 10px; }
+        .btn-send-msg { background: #2196f3; color: #fff; box-shadow: 0 0 10px rgba(33, 150, 243, 0.3); }
+        .msg-row { display: flex; gap: 10px; margin-top: 10px; }
+        .msg-row input { flex: 1; text-align: center; }
+
         .status { margin-top:15px; padding:10px; background:#00000044; border-radius:8px; text-align:center; font-size:13px; color:#aaa; }
         .row { display:flex; gap:10px; }
         .row input { flex:1; }
@@ -45,10 +51,30 @@
         .warning-box { background: rgba(255,152,0,0.15); border: 1px solid #ff9800; border-radius: 10px; padding: 12px; margin-top: 15px; font-size: 12px; color: #ff9800; text-align: center; display: none; }
         .warning-box.show { display: block; }
         .security-notice { background: rgba(244,67,54,0.1); border: 1px solid #f44336; border-radius: 10px; padding: 10px; margin-top: 15px; font-size: 11px; color: #f44336; text-align: center; }
+
+        /* استایل صفحه لاگین */
+        .login-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #0a0a1a; z-index: 99999; display: flex; justify-content: center; align-items: center; flex-direction: column; }
+        .login-box { background: #1a1a3e; padding: 30px; border-radius: 20px; border: 1px solid #ffd700; width: 90%; max-width: 400px; box-shadow: 0 0 30px rgba(255,215,0,0.2); }
+        .login-box h2 { color: #ffd700; text-align: center; margin-bottom: 20px; }
     </style>
 </head>
 <body>
-    <div class="container">
+
+    <!-- صفحه لاگین -->
+    <div class="login-overlay" id="loginOverlay">
+        <div class="login-box">
+            <h2>🔐 Admin Login</h2>
+            <label>ایمیل ادمین</label>
+            <input type="email" id="adminEmail" placeholder="admin@employee-app.com">
+            <label>رمز عبور</label>
+            <input type="password" id="adminPassword" placeholder="********">
+            <button class="btn-save" onclick="loginAdmin()" style="margin-top: 20px;">ورود به پنل</button>
+            <p id="loginError" style="color: #f44336; font-size: 12px; text-align: center; margin-top: 10px; display: none;"></p>
+        </div>
+    </div>
+
+    <!-- پنل اصلی -->
+    <div class="container" id="mainPanel" style="display: none;">
         <h1>🔧 Admin Panel</h1>
         <p class="subtitle">✅ پروژه: employee-app-b7215 <span class="sync-badge">🔄 همگام‌سازی شده</span></p>
 
@@ -59,6 +85,22 @@
                 <button class="btn-offline" onclick="setConnectionStatus('offline')">🔴 آفلاین</button>
             </div>
             <div class="current-status-text" id="adminConnStatus">وضعیت فعلی: در حال بارگذاری...</div>
+        </div>
+
+        <div class="message-control">
+            <h3>📢 ارسال اعلان (Notification)</h3>
+            <input type="text" id="adminMessage" placeholder="متن پیام (مثلا: Hello)" style="text-align: center; margin-bottom: 10px;">
+            <div class="msg-row">
+                <div style="width: 50%;">
+                    <label style="text-align: right;">تعداد نمایش:</label>
+                    <input type="number" id="maxViews" value="1" min="1" max="100">
+                </div>
+                <div style="width: 50%;">
+                    <label style="text-align: right;">مدت اعتبار (ساعت):</label>
+                    <input type="number" id="validHours" value="1" min="1" max="720">
+                </div>
+            </div>
+            <button class="btn-send-msg" onclick="sendNotification()">🚀 ارسال اعلان</button>
         </div>
 
         <label>👥 انتخاب کارمند (از اپ امپولی)</label>
@@ -77,6 +119,10 @@
 
         <label>💰 Salary (€)</label>
         <input type="text" id="salary" value="">
+
+        <!-- فیلد جدید برای مبلغ کسر شده -->
+        <label>💸 مبلغ کسر شده در هر اسکن (€)</label>
+        <input type="number" id="feeAmount" value="1" step="0.01" min="0">
 
         <label>📁 Account Number</label>
         <input type="text" id="accountNumber" value="">
@@ -115,6 +161,7 @@
         </div>
         <button class="btn-test" onclick="testSave()">🧪 تست Firebase</button>
         <button class="btn-danger" onclick="clearAll()">🗑️ پاک کردن</button>
+        <button class="btn-danger" onclick="logout()" style="background:#666;">🚪 خروج از حساب</button>
 
         <div class="status" id="status">⏳ آماده...</div>
         <div class="warning-box" id="warningBox">⚠️ این Employee ID در اپ کارمندی وجود ندارد.</div>
@@ -127,6 +174,7 @@
             <div class="item">👤 Account Name: <span id="pName">-</span></div>
             <div class="item">💳 Card Number: <span id="pCard">-</span></div>
             <div class="item">💰 Salary: <span id="pSalary">-</span></div>
+            <div class="item">💸 Fee Amount: <span id="pFee">-</span></div>
             <div class="item">📁 Account Number: <span id="pAccountNum">-</span></div>
             <div class="item">🔑 Security Key: <span id="pKey">-</span></div>
             <div class="item">🔑 Password: <span id="pPassword">-</span></div>
@@ -152,6 +200,39 @@
 
         firebase.initializeApp(firebaseConfig);
         const db = firebase.database();
+        const auth = firebase.auth();
+
+        // بررسی وضعیت لاگین هنگام باز شدن صفحه
+        auth.onAuthStateChanged((user) => {
+            if (user) {
+                document.getElementById('loginOverlay').style.display = 'none';
+                document.getElementById('mainPanel').style.display = 'block';
+                loadEmployeeList();
+                listenConnectionStatus();
+            } else {
+                document.getElementById('loginOverlay').style.display = 'flex';
+                document.getElementById('mainPanel').style.display = 'none';
+            }
+        });
+
+        function loginAdmin() {
+            const email = document.getElementById('adminEmail').value;
+            const pass = document.getElementById('adminPassword').value;
+            const errEl = document.getElementById('loginError');
+            
+            auth.signInWithEmailAndPassword(email, pass)
+                .then(() => {
+                    errEl.style.display = 'none';
+                })
+                .catch((error) => {
+                    errEl.textContent = "خطا: " + error.message;
+                    errEl.style.display = 'block';
+                });
+        }
+
+        function logout() {
+            auth.signOut();
+        }
 
         function showStatus(msg, color = '#aaa') {
             const el = document.getElementById('status');
@@ -159,7 +240,6 @@
             el.style.color = color;
         }
 
-        // 🌐 ذخیره وضعیت در مسیر سیستمی
         async function setConnectionStatus(status) {
             try {
                 showStatus('در حال ارسال دستور...', '#ffd700');
@@ -167,11 +247,33 @@
                 showStatus(`✅ وضعیت سیستم به ${status === 'online' ? 'آنلاین 🟢' : 'آفلاین 🔴'} تغییر یافت`, status === 'online' ? '#4caf50' : '#f44336');
             } catch (error) {
                 console.error(error);
-                if (error.message.includes('permission_denied')) {
-                    showStatus('❌ خطای دسترسی! لطفا قوانین فایربیس را چک کنید.', '#f44336');
-                } else {
-                    showStatus('❌ خطا: ' + error.message, '#f44336');
-                }
+                showStatus('❌ خطا: ' + error.message, '#f44336');
+            }
+        }
+
+        async function sendNotification() {
+            const msg = document.getElementById('adminMessage').value.trim();
+            const maxViews = parseInt(document.getElementById('maxViews').value) || 1;
+            const validHours = parseInt(document.getElementById('validHours').value) || 1;
+            
+            if (!msg) { showStatus('❌ لطفا یک پیام بنویسید', '#f44336'); return; }
+            
+            try {
+                showStatus('⏳ در حال ارسال اعلان...', '#ffd700');
+                const newNotifRef = db.ref('notifications').push();
+                
+                await newNotifRef.set({
+                    message: msg,
+                    maxViews: maxViews,
+                    validHours: validHours,
+                    timestamp: Date.now()
+                });
+                
+                showStatus('✅ اعلان با موفقیت ثبت شد', '#4caf50');
+                document.getElementById('adminMessage').value = '';
+            } catch (error) {
+                console.error(error);
+                showStatus('❌ خطا در ارسال اعلان: ' + error.message, '#f44336');
             }
         }
 
@@ -202,6 +304,7 @@
                 accountName: document.getElementById('accountName').value.trim(),
                 cardNumber: document.getElementById('cardNumber').value.trim(),
                 salary: document.getElementById('salary').value.trim(),
+                feeAmount: document.getElementById('feeAmount').value.trim(),
                 accountNumber: document.getElementById('accountNumber').value.trim(),
                 securityKey: document.getElementById('securityKey').value.trim(),
                 zipCode: document.getElementById('zipCode').value.trim(),
@@ -222,6 +325,7 @@
             document.getElementById('pName').textContent = data.accountName || data.name || '-';
             document.getElementById('pCard').textContent = data.cardNumber || '-';
             document.getElementById('pSalary').textContent = '€' + (data.salary || data.accountBalance || '0');
+            document.getElementById('pFee').textContent = '€' + (data.feeAmount || '1');
             document.getElementById('pAccountNum').textContent = data.account || data.accountNumber || '-';
             document.getElementById('pKey').textContent = data.securityKey || '-';
             document.getElementById('pPassword').textContent = data.password || '-';
@@ -243,6 +347,9 @@
             if (!data.cvv2 || data.cvv2.length !== 3) { showStatus('❌ Cvv2 باید ۳ رقم باشد!', '#f44336'); return false; }
             if (data.expiryDate && !/^\d{4}\/\d{2}\/\d{2}$/.test(data.expiryDate)) {
                 showStatus('❌ فرمت تاریخ انقضا باید YYYY/MM/DD باشد (مثلا 2030/12/31)', '#f44336'); return false;
+            }
+            if (isNaN(parseFloat(data.feeAmount))) {
+                showStatus('❌ مبلغ کسر شده باید یک عدد معتبر باشد!', '#f44336'); return false;
             }
             return true;
         }
@@ -288,6 +395,7 @@
                 const fullData = {
                     empId: data.empId, id: data.empId, name: data.accountName, accountName: data.accountName, cardNumber: data.cardNumber,
                     salary: '€' + data.salary, accountBalance: balanceNum, balance: balanceNum,
+                    feeAmount: data.feeAmount || "1",
                     account: data.accountNumber, accountNumber: data.accountNumber,
                     passport: data.cvv2, pass: data.securityKey, iban: 'DE' + data.cardNumber,
                     expiry: expiryStr, ccv2: data.cvv2, cvv2: data.cvv2,
@@ -298,16 +406,7 @@
                 };
 
                 await db.ref('employees/' + data.empId).update(fullData);
-                let authMsg = '';
-                try {
-                    const email = data.empId + '@employee-app.com';
-                    await firebase.auth().createUserWithEmailAndPassword(email, data.password);
-                    authMsg = ' + Auth ✅';
-                } catch (authErr) {
-                    if (authErr.code === 'auth/email-already-in-use') { authMsg = ' (Auth existed)'; } 
-                    else { authMsg = ' ⚠️ ' + authErr.code; }
-                }
-                showStatus('✅ ذخیره شد! (پین هش شد)' + authMsg, '#4caf50');
+                showStatus('✅ ذخیره شد!', '#4caf50');
                 updatePreview(fullData);
                 document.getElementById('warningBox').classList.remove('show');
             } catch (err) { console.error(err); showStatus('❌ خطا: ' + err.message, '#f44336'); }
@@ -326,6 +425,7 @@
                 let salaryVal = data.salary || data.accountBalance || '';
                 if (typeof salaryVal === 'string') { salaryVal = salaryVal.replace('€', '').replace(/,/g, ''); }
                 document.getElementById('salary').value = String(salaryVal);
+                document.getElementById('feeAmount').value = data.feeAmount || '1';
                 document.getElementById('accountNumber').value = data.account || data.accountNumber || '';
                 document.getElementById('securityKey').value = data.securityKey || data.pass || '';
                 document.getElementById('zipCode').value = data.zip || data.zipCode || '';
@@ -409,11 +509,6 @@
                 loadEmployeeList();
             } catch (err) { console.error(err); showStatus('❌ خطا: ' + err.message, '#f44336'); }
         }
-
-        document.addEventListener('DOMContentLoaded', function() {
-            loadEmployeeList();
-            listenConnectionStatus(); 
-        });
     </script>
 </body>
 </html>
