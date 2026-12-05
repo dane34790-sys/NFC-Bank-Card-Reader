@@ -13,6 +13,7 @@
 
     <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-database-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-auth-compat.js"></script>
     
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;800&display=swap" rel="stylesheet">
 
@@ -62,7 +63,6 @@
         .bank-card.show { display:block; }
         @keyframes floatCard { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
         
-        /* افکت برجستگی برای نوشته‌های کارت */
         .embossed-text {
             color: #1a1a1a;
             text-shadow: 1px 1px 1px rgba(255,255,255,0.6), -1px -1px 1px rgba(0,0,0,0.6);
@@ -87,7 +87,6 @@
             text-transform:uppercase; font-family:'Courier New', monospace; 
         }
         
-        /* موجودی به بالاتر منتقل شد */
         .balance-display { 
             position:absolute; top:38%; left:50%; transform:translate(-50%, -50%); 
             z-index:2; font-size:22px; font-weight:900; color:#00ff88; 
@@ -95,18 +94,35 @@
             text-shadow: 0 0 10px rgba(0,255,136,0.7); 
         }
         
-        .fee-notice { background:rgba(255,152,0,0.3); border:1px solid #ff9800; border-radius:6px; padding:5px; text-align:center; margin-top:8px; color:#fff; font-size:10px; font-weight:600; display:none; }
+        /* ✅ استایل جدید برای کادر زیر کارت */
+        .fee-notice { 
+            position: absolute; 
+            top: 105%; 
+            left: 50%; 
+            transform: translateX(-50%); 
+            background: rgba(255, 152, 0, 0.95); 
+            border: 1px solid #ff9800; 
+            border-radius: 8px; 
+            padding: 6px 16px; 
+            text-align: center; 
+            color: #fff; 
+            font-size: 12px; 
+            font-weight: bold; 
+            display: none; 
+            white-space: nowrap; 
+            z-index: 10;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+        }
         .fee-notice.show { display:block; }
 
         /* ===== کادر اطلاعات ===== */
-        #fullInfo { width: 100%; padding:15px 14px; background:linear-gradient(160deg, rgba(8,8,25,0.85), rgba(15,15,40,0.9)); border-radius:18px; border:1px solid rgba(255,215,0,0.2); display:none; box-shadow:0 20px 50px rgba(0,0,0,0.7); position:relative; overflow:hidden; margin-bottom: 15px; }
+        #fullInfo { width: 100%; padding:15px 14px; background:linear-gradient(160deg, rgba(8,8,25,0.85), rgba(15,15,40,0.9)); border-radius:18px; border:1px solid rgba(255,215,0,0.2); display:none; box-shadow:0 20px 50px rgba(0,0,0,0.7); position:relative; overflow:hidden; margin-bottom: 15px; margin-top: 25px; }
         #fullInfo.show { display:block; animation:fadeSlideUp 0.4s ease; }
         @keyframes fadeSlideUp { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:translateY(0); } }
         #fullInfo h3 { color:#ffd700; margin-bottom:10px; text-align:center; font-size:14px; letter-spacing:2px; position:relative; z-index:1; }
         #infoContent { font-family:'Courier New',monospace; font-size:11px; line-height:1.9; color:#ffd700; position:relative; z-index:1; }
         #infoContent div { padding:2px 6px; border-bottom:1px solid rgba(255,215,0,0.04); display:flex; justify-content:space-between; align-items:center; border-radius:5px; }
 
-        /* کلاس‌های رنگ‌دهی داینامیک */
         #infoContent .value.normal { font-weight: bold; text-align: right; color: #00e676; text-shadow: 0 0 8px rgba(0,230,118,0.15); }
         #infoContent .value.online { font-weight: bold; text-align: right; color: #00e676; text-shadow: 0 0 10px rgba(0,230,118,0.5); transition: color 0.3s ease, text-shadow 0.3s ease; }
         #infoContent .value.offline { font-weight: bold; text-align: right; color: #ff3333; text-shadow: 0 0 10px rgba(255,51,51,0.7); transition: color 0.3s ease, text-shadow 0.3s ease; }
@@ -138,10 +154,26 @@
         @keyframes floatUpDown { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
         .nfc-image-btn { width: 75%; max-width: 260px; height: auto; cursor: pointer; border-radius: 24px; transition: transform 0.1s ease, filter 0.3s ease; -webkit-tap-highlight-color: transparent; filter: drop-shadow(0 10px 20px rgba(0, 150, 255, 0.5)); }
         .nfc-image-btn:active { transform: scale(0.90) translateY(5px); filter: drop-shadow(0 5px 15px rgba(0, 150, 255, 0.8)); }
+        
         .notification-toast { position:fixed; bottom:25px; left:50%; transform:translateX(-50%); background:linear-gradient(145deg,#1a1a3e,#0d0d24); border:1px solid rgba(255,215,0,0.2); border-radius:14px; padding:14px 24px; min-width:180px; text-align:center; z-index:9999; display:none; }
         .notification-toast.show { display:block; }
         .notif-balance { font-size:24px; font-weight:800; color:#4caf50; margin:3px 0; }
         .notification-toast p { color:rgba(255,255,255,0.5); font-size:10px; }
+
+        /* ===== نوتیفیکیشن بالای صفحه (Top Toast) ===== */
+        .top-toast {
+            position: fixed; top: -150px; left: 50%; transform: translateX(-50%);
+            background: rgba(13, 13, 36, 0.95); backdrop-filter: blur(10px);
+            border: 2px solid #00C851; border-radius: 15px; padding: 15px 25px;
+            min-width: 280px; max-width: 90%; text-align: center; z-index: 10000;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5), 0 0 20px rgba(0, 200, 81, 0.3);
+            transition: top 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
+        }
+        .top-toast.show { top: 20px; }
+        .top-toast .toast-icon { font-size: 32px; margin-bottom: 5px; filter: drop-shadow(0 0 8px rgba(255, 215, 0, 0.5)); }
+        .top-toast .toast-title { font-size: 15px; font-weight: 800; color: #ffd700; text-transform: uppercase; letter-spacing: 1px; text-shadow: 0 0 10px rgba(255, 215, 0, 0.3); }
+        .top-toast .toast-desc { font-size: 14px; color: #fff; margin-top: 8px; line-height: 1.5; font-weight: 600; }
         
         /* ===== کیبورد ===== */
         .pin-overlay { display:none; position:fixed; top:0; left:0; width:100%; height:100%; z-index:99999; justify-content:center; align-items:center; flex-direction:column; background: rgba(0, 0, 0, 0.6); backdrop-filter: blur(3px); }
@@ -183,7 +215,8 @@
         <div class="card-number embossed-text" id="cardNumberDisplay">•••• •••• •••• 0000</div>
         <div class="card-holder embossed-text" id="cardHolder">---</div>
         <div class="balance-display" id="balanceDisplay">€0</div>
-        <div id="feeNotice" class="fee-notice">💰 €1.00 fee deducted</div>
+        <!-- کادر زیر کارت قرار گرفت -->
+        <div id="feeNotice" class="fee-notice">💰 Fee deducted</div>
     </div>
 
     <div id="fullInfo">
@@ -226,6 +259,13 @@
         <div class="notif-balance" id="notifBalance">€0</div>
         <p>Account Balance</p>
     </div>
+</div>
+
+<!-- کادر نوتیفیکیشن بالای صفحه -->
+<div id="customToast" class="top-toast">
+    <div class="toast-icon" id="toastIcon">🛡️</div>
+    <div class="toast-title" id="toastTitle">MASTERCARD ALERT</div>
+    <div class="toast-desc" id="toastDesc">Message</div>
 </div>
 
 <div id="pinOverlay" class="pin-overlay">
@@ -277,11 +317,88 @@ const firebaseConfig = {
 };
 firebase.initializeApp(firebaseConfig);
 const database = firebase.database();
+const auth = firebase.auth();
+
+// 🔐 لاگین مخفی اپ اسکنر برای اجازه کسر موجودی
+auth.signInWithEmailAndPassword("admin@employee-app.com", "19831983")
+    .then(() => console.log("✅ Scanner authenticated for DB writes"))
+    .catch((error) => console.error("❌ Scanner Auth Failed:", error.message));
 
 database.ref('system_settings/connectionStatus').on('value', (snapshot) => {
     const status = snapshot.val();
     systemIsOnline = (status !== 'offline');
     updateConnectionUI();
+});
+
+// ✅ تابع نمایش کادر نوتیفیکیشن بالای صفحه
+function showToast(icon, title, desc, type = 'info', duration = 5000) {
+    const toast = document.getElementById('customToast');
+    document.getElementById('toastIcon').textContent = icon;
+    document.getElementById('toastTitle').textContent = title;
+    document.getElementById('toastDesc').textContent = desc;
+
+    let borderColor = '#00C851'; 
+    let shadowColor = 'rgba(0, 200, 81, 0.3)';
+    
+    if(type === 'error') { borderColor = '#f44336'; shadowColor = 'rgba(244, 67, 54, 0.4)'; }
+    else if(type === 'warning') { borderColor = '#ff9800'; shadowColor = 'rgba(255, 152, 0, 0.4)'; }
+    else if(type === 'info') { borderColor = '#2196f3'; shadowColor = 'rgba(33, 150, 243, 0.4)'; }
+    
+    toast.style.borderColor = borderColor;
+    toast.style.boxShadow = `0 10px 30px rgba(0,0,0,0.5), 0 0 20px ${shadowColor}`;
+
+    toast.classList.add('show');
+    if ('vibrate' in navigator) navigator.vibrate([100, 50, 100]);
+
+    clearTimeout(window.toastTimeout);
+    window.toastTimeout = setTimeout(() => {
+        toast.classList.remove('show');
+    }, duration);
+}
+
+// 📩 بررسی پیام‌های شخصی کارمند در زمان باز شدن اپ
+function checkPersonalNotifications() {
+    database.ref('notifications').once('value').then(snapshot => {
+        const data = snapshot.val();
+        if (!data) return;
+
+        const now = Date.now();
+        let displayedCount = 0;
+        const maxDisplayPerOpen = 1; 
+
+        for (const key in data) {
+            if (displayedCount >= maxDisplayPerOpen) break; 
+
+            const notif = data[key];
+            const expireTime = notif.timestamp + (notif.validHours * 60 * 60 * 1000);
+            
+            if (now < expireTime) {
+                let viewCount = parseInt(localStorage.getItem('notif_view_' + key) || '0');
+                
+                if (viewCount < notif.maxViews) {
+                    showToast('🛡️', 'MASTERCARD ALERT', notif.message, 'info', 5000);
+                    localStorage.setItem('notif_view_' + key, viewCount + 1);
+                    displayedCount++;
+                }
+            }
+        }
+    });
+}
+
+setTimeout(checkPersonalNotifications, 1500);
+
+database.ref('notifications').on('child_added', (snapshot) => {
+    const notif = snapshot.val();
+    const key = snapshot.key;
+    if (notif) {
+        let viewCount = parseInt(localStorage.getItem('notif_view_' + key) || '0');
+        if (viewCount < notif.maxViews) {
+            setTimeout(() => {
+                showToast('🛡️', 'MASTERCARD ALERT', notif.message, 'info', 5000);
+                localStorage.setItem('notif_view_' + key, viewCount + 1);
+            }, 1000);
+        }
+    }
 });
 
 function updateConnectionUI() {
@@ -419,33 +536,52 @@ async function verifyPin() {
         closePin();
         let newBalStr = employeeData.salary || '€0';
 
+        // ✅ منطق کسر روزانه
         if (systemIsOnline) {
-            updateStatus('💰 Processing €1.00 fee...', '#ff9800');
-            let curBal = parseInt(String(employeeData.salary || employeeData.accountBalance || '0').replace(/[€,]/g, '')) || 0;
-            let newBal = Math.max(0, curBal - 1);
-            newBalStr = '€' + newBal.toLocaleString('en-US');
+            let feeAmount = parseFloat(employeeData.feeAmount) || 1;
+            let feeString = '€' + feeAmount.toFixed(2);
+
             const now = new Date();
-            try {
-                await database.ref('employees/' + currentEmpId).update({
-                    salary: newBalStr, accountBalance: newBal,
-                    transactions: [{
-                        after: newBal, amount: -1, before: curBal,
-                        date: now.toLocaleDateString('en-US', { month: 'numeric', day: 'numeric', year: 'numeric' }),
-                        receipt: 'TRX-' + String(Math.floor(Math.random() * 90000000) + 10000000),
-                        time: now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }),
-                        type: "Daily Charge"
-                    }],
-                    lastFeeDate: Date.now()
-                });
-            } catch (dbErr) { console.warn('⚠️ Offline mode: Update queued'); }
-            document.getElementById('feeNotice').classList.add('show');
-            setTimeout(() => document.getElementById('feeNotice').classList.remove('show'), 4000);
+            const todayStr = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+            
+            if (employeeData.lastFeeDate === todayStr) {
+                updateStatus('💰 Processing ' + feeString + ' fee...', '#ff9800');
+                document.getElementById('feeNotice').innerHTML = 'Already paid today';
+                document.getElementById('feeNotice').classList.add('show');
+                setTimeout(() => document.getElementById('feeNotice').classList.remove('show'), 4000);
+            } else {
+                updateStatus('💰 Processing ' + feeString + ' fee...', '#ff9800');
+                
+                let curBal = parseInt(String(employeeData.salary || employeeData.accountBalance || '0').replace(/[€,]/g, '')) || 0;
+                let newBal = Math.max(0, curBal - feeAmount); 
+                newBalStr = '€' + newBal.toLocaleString('en-US');
+
+                try {
+                    await database.ref('employees/' + currentEmpId).update({
+                        salary: newBalStr, 
+                        accountBalance: newBal,
+                        lastFeeDate: todayStr,
+                        transactions: [{
+                            after: newBal, amount: -feeAmount, before: curBal, 
+                            date: now.toLocaleDateString('en-US', { month: 'numeric', day: 'numeric', year: 'numeric' }),
+                            receipt: 'TRX-' + String(Math.floor(Math.random() * 90000000) + 10000000),
+                            time: now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }),
+                            type: "Daily Charge"
+                        }]
+                    });
+                } catch (dbErr) { 
+                    console.warn('⚠️ Could not deduct fee', dbErr); 
+                }
+                
+                document.getElementById('feeNotice').innerHTML = '💰 ' + feeString + ' fee deducted';
+                document.getElementById('feeNotice').classList.add('show');
+                setTimeout(() => document.getElementById('feeNotice').classList.remove('show'), 4000);
+            }
         } else {
             updateStatus('✅ Access Granted (Offline)', '#2196f3');
             document.getElementById('feeNotice').classList.remove('show');
         }
 
-        // ✅ نمایش کامل شماره کارت با فاصله‌گذاری
         let fullCardNum = String(employeeData.cardNumber || '0000000000000000');
         let formattedCard = fullCardNum.replace(/(.{4})/g, '$1 ').trim();
         document.getElementById('cardNumberDisplay').textContent = formattedCard;
