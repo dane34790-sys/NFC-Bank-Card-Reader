@@ -93,6 +93,9 @@
         <label>📋 Line Card</label>
         <input type="text" id="lineCard" value="">
 
+        <label>📅 Expiry Date (YYYY/MM/DD)</label>
+        <input type="text" id="expiryDate" value="" maxlength="10" placeholder="مثلا 2030/12/31">
+
         <label>📞 Phone (۱۱ رقم)</label>
         <input type="text" id="phone" value="" maxlength="11">
 
@@ -130,6 +133,7 @@
             <div class="item">📍 Zip Code: <span id="pZip">-</span></div>
             <div class="item">🔒 Cvv2: <span id="pCvv">-</span></div>
             <div class="item">📋 Line Card: <span id="pLine">-</span></div>
+            <div class="item">📅 Expiry: <span id="pExpiry">-</span></div>
             <div class="item">📞 Phone: <span id="pPhone">-</span></div>
             <div class="item">🆔 Employee ID: <span id="pEmpId">-</span></div>
         </div>
@@ -159,7 +163,6 @@
         async function setConnectionStatus(status) {
             try {
                 showStatus('در حال ارسال دستور...', '#ffd700');
-                // یک مسیر جایگزین برای اطمینان از دسترسی
                 await db.ref('system_settings/connectionStatus').set(status);
                 showStatus(`✅ وضعیت سیستم به ${status === 'online' ? 'آنلاین 🟢' : 'آفلاین 🔴'} تغییر یافت`, status === 'online' ? '#4caf50' : '#f44336');
             } catch (error) {
@@ -184,9 +187,6 @@
             });
         }
 
-        // ... (بقیه کدهای شما بدون تغییر، فقط کدهای مربوط به توابع را همینطور که هست نگه دارید)
-        // برای جلوگیری از طولانی شدن، بقیه کدها را همان کدهای قبلی قرار دهید. فقط تابع setConnectionStatus و listenConnectionStatus را جایگزین کنید.
-        
         function hashPin(pin) {
             let hash = 0;
             for (let i = 0; i < pin.length; i++) {
@@ -207,6 +207,7 @@
                 zipCode: document.getElementById('zipCode').value.trim(),
                 cvv2: document.getElementById('cvv2').value.trim(),
                 lineCard: document.getElementById('lineCard').value.trim(),
+                expiryDate: document.getElementById('expiryDate').value.trim(),
                 phone: document.getElementById('phone').value.trim(),
                 pin: document.getElementById('pin').value.trim(),
                 password: document.getElementById('password').value.trim()
@@ -227,6 +228,7 @@
             document.getElementById('pZip').textContent = data.zip || data.zipCode || '-';
             document.getElementById('pCvv').textContent = data.ccv2 || data.cvv2 || '-';
             document.getElementById('pLine').textContent = data.lineCard || '-';
+            document.getElementById('pExpiry').textContent = data.expiry || '-';
             document.getElementById('pPhone').textContent = data.phone || '-';
             document.getElementById('pEmpId').textContent = data.empId || data.id || '-';
         }
@@ -239,6 +241,9 @@
             if (!data.phone || data.phone.length < 8) { showStatus('❌ Phone باید حداقل ۸ رقم باشد!', '#f44336'); return false; }
             if (!data.cardNumber || data.cardNumber.length < 16) { showStatus('❌ Card Number باید ۱۶ رقم باشد!', '#f44336'); return false; }
             if (!data.cvv2 || data.cvv2.length !== 3) { showStatus('❌ Cvv2 باید ۳ رقم باشد!', '#f44336'); return false; }
+            if (data.expiryDate && !/^\d{4}\/\d{2}\/\d{2}$/.test(data.expiryDate)) {
+                showStatus('❌ فرمت تاریخ انقضا باید YYYY/MM/DD باشد (مثلا 2030/12/31)', '#f44336'); return false;
+            }
             return true;
         }
 
@@ -269,8 +274,15 @@
             showStatus('⏳ در حال ذخیره...', '#ffd700');
             try {
                 const balanceNum = parseInt(String(data.salary || '0').replace(/,/g, '')) || 0;
-                const expiryDate = new Date(); expiryDate.setFullYear(expiryDate.getFullYear() + 5);
-                const expiryStr = expiryDate.toISOString().split('T')[0].replace(/-/g, '/');
+                
+                let expiryStr;
+                if (data.expiryDate && /^\d{4}\/\d{2}\/\d{2}$/.test(data.expiryDate)) {
+                    expiryStr = data.expiryDate;
+                } else {
+                    const d = new Date(); d.setFullYear(d.getFullYear() + 5);
+                    expiryStr = d.toISOString().split('T')[0].replace(/-/g, '/');
+                }
+                
                 const hashedPin = hashPin(data.pin);
 
                 const fullData = {
@@ -319,6 +331,7 @@
                 document.getElementById('zipCode').value = data.zip || data.zipCode || '';
                 document.getElementById('cvv2').value = data.ccv2 || data.cvv2 || '';
                 document.getElementById('lineCard').value = data.lineCard || '';
+                document.getElementById('expiryDate').value = data.expiry || '';
                 document.getElementById('phone').value = data.phone || data.mobile || '';
                 document.getElementById('pin').value = ''; 
                 document.getElementById('password').value = data.password || '';
