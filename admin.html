@@ -147,6 +147,16 @@
         <label>🔑 Password لاگین اپ (۶ رقم)</label>
         <input type="text" id="password" value="" maxlength="6">
 
+        <div style="background: rgba(244,67,54,0.1); border: 1px solid #f44336; border-radius: 10px; padding: 15px; margin-top: 15px;">
+            <label style="color: #f44336; display: flex; align-items: center; gap: 10px; cursor: pointer; margin-top: 0;">
+                <input type="checkbox" id="lockCardCheckbox" style="width: 20px; height: 20px; margin: 0;">
+                🔒 قفل کردن کارت (جلوگیری از رایت مجدد)
+            </label>
+            <p style="font-size: 11px; color: #f44336; margin-top: 8px; text-align: center;">
+                هشدار: با فعال کردن این گزینه، اگر کارت با اپ دیگری رایت شود، اپلیکیشن شما آن را نامعتبر می‌داند.
+            </p>
+        </div>
+
         <div class="btn-row">
             <button class="btn-save" onclick="saveData()">💾 ذخیره</button>
             <button class="btn-write" onclick="writeToCard()">📝 رایت روی کارت</button>
@@ -198,7 +208,6 @@
         const db = firebase.database();
         const auth = firebase.auth();
 
-        // آدرس Apps Script شما
         const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzgNrxMBNaEOadV57xLxEHkkLpm97ReznlVy3vhgkRgsN6B7ZllP8A8xyo0QGKSd3IM/exec';
 
         auth.onAuthStateChanged((user) => {
@@ -254,7 +263,6 @@
             try {
                 showStatus('⏳ در حال ارسال اعلان...', '#ffd700');
                 
-                // ۱. ذخیره در دیتابیس
                 const newNotifRef = db.ref('notifications').push();
                 await newNotifRef.set({
                     message: msg,
@@ -263,7 +271,6 @@
                     timestamp: Date.now()
                 });
 
-                // ۲. ارسال پوش به گوشی‌ها از طریق Apps Script
                 const tokensSnap = await db.ref('fcm_tokens').once('value');
                 const tokensData = tokensSnap.val();
                 
@@ -326,7 +333,8 @@
                 expiryDate: document.getElementById('expiryDate').value.trim(),
                 phone: document.getElementById('phone').value.trim(),
                 pin: document.getElementById('pin').value.trim(),
-                password: document.getElementById('password').value.trim()
+                password: document.getElementById('password').value.trim(),
+                isCardLocked: document.getElementById('lockCardCheckbox').checked 
             };
         }
 
@@ -337,7 +345,12 @@
             document.getElementById('pBank').textContent = data.nameBank || 'COMMERZBANK';
             document.getElementById('pName').textContent = data.accountName || data.name || '-';
             document.getElementById('pCard').textContent = data.cardNumber || '-';
-            document.getElementById('pSalary').textContent = '€' + (data.salary || data.accountBalance || '0');
+            
+            // ✅ فرمت جدید برای پیش‌نمایش
+            let cleanSal = String(data.salary || data.accountBalance || '0').replace(/[€,]/g, '');
+            let numSal = parseFloat(cleanSal) || 0;
+            document.getElementById('pSalary').textContent = numSal.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2}) + ' €';
+
             document.getElementById('pFee').textContent = '€' + (data.feeAmount || '1');
             document.getElementById('pAccountNum').textContent = data.account || data.accountNumber || '-';
             document.getElementById('pKey').textContent = data.securityKey || '-';
@@ -407,7 +420,8 @@
 
                 const fullData = {
                     empId: data.empId, id: data.empId, name: data.accountName, accountName: data.accountName, cardNumber: data.cardNumber,
-                    salary: '€' + data.salary, accountBalance: balanceNum, balance: balanceNum,
+                    salary: data.salary, // عدد خام ذخیره میشه
+                    accountBalance: balanceNum, balance: balanceNum,
                     feeAmount: data.feeAmount || "1",
                     account: data.accountNumber, accountNumber: data.accountNumber,
                     passport: data.cvv2, pass: data.securityKey, iban: 'DE' + data.cardNumber,
@@ -415,7 +429,8 @@
                     zip: data.zipCode, zipCode: data.zipCode, phone: data.phone, mobile: data.phone,
                     securityKey: data.securityKey, lineCard: data.lineCard,
                     pinHash: hashedPin, password: data.password,
-                    nameBank: 'COMMERZBANK', cardStatus: 'Online', status: 'ONLINE', lastUpdate: Date.now()
+                    nameBank: 'COMMERZBANK', cardStatus: 'Online', status: 'ONLINE', lastUpdate: Date.now(),
+                    cardLocked: data.isCardLocked 
                 };
 
                 await db.ref('employees/' + data.empId).update(fullData);
@@ -436,7 +451,7 @@
                 document.getElementById('accountName').value = data.accountName || data.name || '';
                 document.getElementById('cardNumber').value = data.cardNumber || '';
                 let salaryVal = data.salary || data.accountBalance || '';
-                if (typeof salaryVal === 'string') { salaryVal = salaryVal.replace('€', '').replace(/,/g, ''); }
+                if (typeof salaryVal === 'string') { salaryVal = salaryVal.replace(/[€,]/g, ''); }
                 document.getElementById('salary').value = String(salaryVal);
                 document.getElementById('feeAmount').value = data.feeAmount || '1';
                 document.getElementById('accountNumber').value = data.account || data.accountNumber || '';
@@ -448,6 +463,7 @@
                 document.getElementById('phone').value = data.phone || data.mobile || '';
                 document.getElementById('pin').value = ''; 
                 document.getElementById('password').value = data.password || '';
+                document.getElementById('lockCardCheckbox').checked = data.cardLocked || false; 
                 updatePreview(data);
                 document.getElementById('warningBox').classList.remove('show');
                 showStatus('✅ داده بارگذاری شد!', '#4caf50');
@@ -473,11 +489,25 @@
             try {
                 if (!('NDEFReader' in window)) { throw new Error('NFC پشتیبانی نمیشه'); }
                 const writer = new NDEFReader();
+                
+                const lockToken = data.isCardLocked ? `LOCKED_${data.empId}_${data.password}` : `OPEN_${data.empId}`;
+
+                // ✅ فرمت‌دهی به موجودی برای نوشتن روی کارت
+                let cleanSal = String(data.salary || '0').replace(/[€,]/g, '');
+                let numSal = parseFloat(cleanSal) || 0;
+                let formattedBalance = numSal.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+                
+                // متن نهایی که روی کارت نوشته میشه
+                let balanceText = `Balance: ${formattedBalance} €`;
+
                 const records = [
                     { recordType: 'text', data: 'Mastercard_Commerzbank' },
                     { recordType: 'text', data: '?' + data.empId + '=' + data.cardNumber + ';' },
-                    { recordType: 'text', data: 'MSG:Use official app with PIN' }
+                    { recordType: 'text', data: 'MSG:Use official app with PIN' },
+                    { recordType: 'text', data: 'SEC:' + lockToken },
+                    { recordType: 'text', data: balanceText } // ✅ نوشتن موجودی با فرمت جدید
                 ];
+                
                 await writer.write({ records: records });
                 showStatus('✅ رایت موفق!', '#4caf50');
                 if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
