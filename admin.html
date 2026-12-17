@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fa">
+<html lang="fa" dir="rtl">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -9,56 +9,321 @@
     <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-auth-compat.js"></script>
     <style>
         * { margin:0; padding:0; box-sizing:border-box; }
-        body { background: #0a0a1a; color: #fff; font-family: Arial, sans-serif; padding: 20px; }
-        .container { max-width: 500px; margin: 0 auto; background: #1a1a3e; padding: 25px; border-radius: 20px; border: 1px solid #ffd70033; }
-        h1 { color: #ffd700; text-align:center; margin-bottom:5px; }
-        .subtitle { color:#4caf50; font-size:11px; text-align:center; margin-bottom:20px; }
-        .sync-badge { display: inline-block; background: rgba(76,175,80,0.15); color: #4caf50; padding: 3px 10px; border-radius: 12px; font-size: 10px; border: 1px solid rgba(76,175,80,0.3); }
-        label { display:block; color:#ffd700; font-size:12px; margin-top:12px; margin-bottom:4px; }
-        input, select { width:100%; padding:10px; border-radius:8px; border:1px solid #333; background:#0a0a1a; color:#fff; font-size:14px; }
-        select { border-color: #ffd700; color: #ffd700; }
-        button { width:100%; padding:12px; margin-top:10px; border:none; border-radius:10px; font-size:16px; font-weight:bold; cursor:pointer; transition: all 0.2s; }
-        button:active { transform:scale(0.96); }
-        .btn-save { background:#4caf50; color:#fff; }
-        .btn-write { background:#ffd700; color:#000; }
-        .btn-test { background:#ff9800; color:#fff; }
-        .btn-danger { background:#f44336; color:#fff; }
-        .btn-load { background:#2196f3; color:#fff; }
-        .btn-sync { background:#9c27b0; color:#fff; }
-        
-        .status-control { background: #111; border: 1px solid #333; border-radius: 10px; padding: 15px; margin-top: 15px; text-align: center; }
-        .status-control h3 { color: #ffd700; font-size: 14px; margin-bottom: 10px; }
-        .btn-online { background: #00C851; color: #fff; box-shadow: 0 0 10px rgba(0, 200, 81, 0.3); }
-        .btn-offline { background: #ff3333; color: #fff; box-shadow: 0 0 10px rgba(255, 51, 51, 0.3); }
-        .current-status-text { font-size: 13px; color: #aaa; margin-top: 10px; }
+        body {
+            background: #0a0a1a;
+            color: #fff;
+            font-family: Tahoma, Arial, sans-serif;
+            padding: 15px;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 520px;
+            margin: 0 auto;
+            background: #151530;
+            padding: 20px;
+            border-radius: 20px;
+            border: 1px solid rgba(255,215,0,0.25);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.5);
+        }
 
-        .message-control { background: #111; border: 1px solid #333; border-radius: 10px; padding: 15px; margin-top: 15px; text-align: center; }
-        .message-control h3 { color: #00C851; font-size: 14px; margin-bottom: 10px; }
-        .btn-send-msg { background: #2196f3; color: #fff; box-shadow: 0 0 10px rgba(33, 150, 243, 0.3); }
-        .msg-row { display: flex; gap: 10px; margin-top: 10px; }
-        .msg-row input { flex: 1; text-align: center; }
+        /* ===== هدر ===== */
+        .header {
+            text-align: center;
+            margin-bottom: 18px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(255,215,0,0.15);
+        }
+        h1 {
+            color: #ffd700;
+            font-size: 22px;
+            margin-bottom: 4px;
+        }
+        .subtitle {
+            color: #4caf50;
+            font-size: 11px;
+        }
+        .sync-badge {
+            display: inline-block;
+            background: rgba(76,175,80,0.15);
+            color: #4caf50;
+            padding: 2px 10px;
+            border-radius: 12px;
+            font-size: 10px;
+            border: 1px solid rgba(76,175,80,0.3);
+            margin-top: 4px;
+        }
 
-        .status { margin-top:15px; padding:10px; background:#00000044; border-radius:8px; text-align:center; font-size:13px; color:#aaa; }
-        .row { display:flex; gap:10px; }
-        .row input { flex:1; }
-        .btn-row { display:flex; gap:10px; }
-        .btn-row button { flex:1; }
-        .card-preview { margin-top: 15px; padding: 15px; background: linear-gradient(145deg, #0d0d24, #1a1a3e); border-radius: 15px; border: 1px solid rgba(255,215,0,0.2); display: none; }
-        .card-preview.show { display: block; }
-        .card-preview h3 { color: #ffd700; text-align:center; margin-bottom:10px; }
-        .card-preview .item { padding: 4px 0; border-bottom: 1px solid rgba(255,255,255,0.05); font-size: 13px; color: #ccc; }
-        .card-preview .item span { color: #4caf50; }
-        .warning-box { background: rgba(255,152,0,0.15); border: 1px solid #ff9800; border-radius: 10px; padding: 12px; margin-top: 15px; font-size: 12px; color: #ff9800; text-align: center; display: none; }
+        /* ===== سکشن‌ها ===== */
+        .section {
+            background: #0f0f25;
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 14px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+        .section-title {
+            color: #ffd700;
+            font-size: 13px;
+            font-weight: bold;
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid rgba(255,215,0,0.1);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* ===== تب‌ها ===== */
+        .tabs {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 15px;
+            background: #0a0a1a;
+            padding: 5px;
+            border-radius: 12px;
+            border: 1px solid rgba(255,255,255,0.06);
+        }
+        .tab {
+            flex: 1;
+            padding: 10px 6px;
+            text-align: center;
+            font-size: 12px;
+            font-weight: bold;
+            color: #888;
+            background: transparent;
+            border: none;
+            border-radius: 9px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .tab.active {
+            background: #ffd700;
+            color: #000;
+            box-shadow: 0 3px 10px rgba(255,215,0,0.3);
+        }
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ===== فرم ===== */
+        label {
+            display: block;
+            color: #ffd700;
+            font-size: 11px;
+            margin-top: 12px;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        input, select {
+            width: 100%;
+            padding: 11px 12px;
+            border-radius: 10px;
+            border: 1px solid rgba(255,255,255,0.1);
+            background: #0a0a1a;
+            color: #fff;
+            font-size: 13px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        input:focus, select:focus {
+            border-color: #ffd700;
+        }
+        select {
+            border-color: #ffd700;
+            color: #ffd700;
+            font-weight: bold;
+        }
+
+        /* ===== دکمه‌ها ===== */
+        button {
+            width: 100%;
+            padding: 12px;
+            margin-top: 8px;
+            border: none;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: Tahoma, sans-serif;
+        }
+        button:active { transform: scale(0.97); }
+        .btn-save { background: #4caf50; color: #fff; }
+        .btn-write { background: #ffd700; color: #000; }
+        .btn-test { background: #ff9800; color: #fff; }
+        .btn-danger { background: #f44336; color: #fff; }
+        .btn-load { background: #2196f3; color: #fff; }
+        .btn-sync { background: #9c27b0; color: #fff; }
+        .btn-row { display: flex; gap: 8px; }
+        .btn-row button { flex: 1; }
+
+        /* ===== وضعیت ===== */
+        .status {
+            margin-top: 12px;
+            padding: 10px;
+            background: rgba(0,0,0,0.35);
+            border-radius: 8px;
+            text-align: center;
+            font-size: 12px;
+            color: #aaa;
+        }
+        .warning-box {
+            background: rgba(255,152,0,0.12);
+            border: 1px solid #ff9800;
+            border-radius: 10px;
+            padding: 10px;
+            margin-top: 12px;
+            font-size: 11px;
+            color: #ff9800;
+            text-align: center;
+            display: none;
+        }
         .warning-box.show { display: block; }
-        .security-notice { background: rgba(244,67,54,0.1); border: 1px solid #f44336; border-radius: 10px; padding: 10px; margin-top: 15px; font-size: 11px; color: #f44336; text-align: center; }
+        .security-notice {
+            background: rgba(244,67,54,0.08);
+            border: 1px solid rgba(244,67,54,0.4);
+            border-radius: 10px;
+            padding: 8px;
+            margin-top: 10px;
+            font-size: 10px;
+            color: #f44336;
+            text-align: center;
+        }
 
-        .login-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #0a0a1a; z-index: 99999; display: flex; justify-content: center; align-items: center; flex-direction: column; }
-        .login-box { background: #1a1a3e; padding: 30px; border-radius: 20px; border: 1px solid #ffd700; width: 90%; max-width: 400px; box-shadow: 0 0 30px rgba(255,215,0,0.2); }
-        .login-box h2 { color: #ffd700; text-align: center; margin-bottom: 20px; }
+        /* ===== کنترل وضعیت سیستم ===== */
+        .status-control, .message-control {
+            background: #0f0f25;
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 14px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+        .status-control h3, .message-control h3 {
+            font-size: 13px;
+            margin-bottom: 12px;
+            text-align: center;
+        }
+        .status-control h3 { color: #ffd700; }
+        .message-control h3 { color: #00C851; }
+        .btn-online { background: #00C851; color: #fff; }
+        .btn-offline { background: #ff3333; color: #fff; }
+        .btn-send-msg { background: #2196f3; color: #fff; }
+        .current-status-text {
+            font-size: 12px;
+            color: #aaa;
+            margin-top: 10px;
+            text-align: center;
+        }
+        .msg-row { display: flex; gap: 8px; margin-top: 8px; }
+        .msg-row > div { flex: 1; }
+        .msg-row label { margin-top: 0; font-size: 10px; }
+
+        /* ===== لاگ امنیتی ===== */
+        .employee-log-box {
+            padding: 15px;
+            background: #2b1e10;
+            border: 1px solid #ff9800;
+            border-radius: 14px;
+            color: #ffcc00;
+            margin-bottom: 15px;
+        }
+        .employee-log-title {
+            color: #ffb74d;
+            font-weight: bold;
+            font-size: 13px;
+            text-align: center;
+            margin-bottom: 12px;
+        }
+        .security-log-list { max-height: 180px; overflow-y: auto; }
+        .log-item {
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+            padding: 8px 0;
+            line-height: 1.8;
+            font-size: 12px;
+        }
+        .log-item:last-child { border-bottom: none; }
+        .log-row { color: #ffb347; font-weight: 500; }
+        .log-time { color: #e6a800; font-size: 11px; }
+        .empty-log {
+            color: #777;
+            text-align: center;
+            font-size: 12px;
+            padding: 10px 0;
+        }
+
+        /* ===== پیش‌نمایش کارت ===== */
+        .card-preview {
+            margin-top: 12px;
+            padding: 15px;
+            background: linear-gradient(145deg, #0d0d24, #1a1a3e);
+            border-radius: 14px;
+            border: 1px solid rgba(255,215,0,0.2);
+            display: none;
+        }
+        .card-preview.show { display: block; }
+        .card-preview h3 {
+            color: #ffd700;
+            text-align: center;
+            margin-bottom: 12px;
+            font-size: 14px;
+        }
+        .card-preview .item {
+            padding: 5px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            font-size: 12px;
+            color: #ccc;
+            display: flex;
+            justify-content: space-between;
+        }
+        .card-preview .item span { color: #4caf50; font-weight: bold; }
+
+        /* ===== لاگین ===== */
+        .login-overlay {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: #0a0a1a;
+            z-index: 99999;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+        .login-box {
+            background: #151530;
+            padding: 30px 25px;
+            border-radius: 20px;
+            border: 1px solid #ffd700;
+            width: 90%;
+            max-width: 380px;
+            box-shadow: 0 0 30px rgba(255,215,0,0.2);
+        }
+        .login-box h2 {
+            color: #ffd700;
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 18px;
+        }
+
+        /* ===== واکنش‌گرایی ===== */
+        @media (max-width: 400px) {
+            .container { padding: 15px; }
+            .tab { font-size: 11px; padding: 8px 4px; }
+            h1 { font-size: 18px; }
+        }
     </style>
 </head>
 <body>
 
+    <!-- لاگین -->
     <div class="login-overlay" id="loginOverlay">
         <div class="login-box">
             <h2>🔐 Admin Login</h2>
@@ -71,10 +336,119 @@
         </div>
     </div>
 
+    <!-- پنل اصلی -->
     <div class="container" id="mainPanel" style="display: none;">
-        <h1>🔧 Admin Panel</h1>
-        <p class="subtitle">✅ پروژه: employee-app-b7215 <span class="sync-badge">🔄 همگام‌سازی شده</span></p>
 
+        <!-- هدر -->
+        <div class="header">
+            <h1>🔧 Admin Panel</h1>
+            <p class="subtitle">✅ پروژه: employee-app-b7215</p>
+            <span class="sync-badge">🔄 همگام‌سازی شده</span>
+        </div>
+
+        <!-- لاگ امنیتی کارمند -->
+        <div class="employee-log-box">
+            <div class="employee-log-title">🚨 لاگ امنیتی کارمند انتخاب‌شده</div>
+            <div id="employeeSecurityLogList" class="security-log-list">
+                <div class="empty-log">کارمندی انتخاب نشده است.</div>
+            </div>
+        </div>
+
+        <!-- انتخاب کارمند -->
+        <div class="section">
+            <div class="section-title">👥 انتخاب کارمند</div>
+            <select id="employeeList" onchange="selectEmployee()">
+                <option value="">⏳ در حال بارگذاری...</option>
+            </select>
+            <label>🆔 Employee ID (۱۳ رقم)</label>
+            <input type="text" id="empId" value="" maxlength="13">
+        </div>
+
+        <!-- تب‌ها -->
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('account', this)">👤 حساب</button>
+            <button class="tab" onclick="switchTab('card', this)">💳 کارت</button>
+            <button class="tab" onclick="switchTab('security', this)">🔐 امنیت</button>
+        </div>
+
+        <!-- تب حساب -->
+        <div class="tab-content active" id="tab-account">
+            <div class="section">
+                <div class="section-title">👤 اطلاعات حساب</div>
+                <label>👤 Account Name</label>
+                <input type="text" id="accountName" value="">
+                <label>📞 Phone (۱۱ رقم)</label>
+                <input type="text" id="phone" value="" maxlength="11">
+                <label>💰 Salary (€)</label>
+                <input type="text" id="salary" value="">
+                <label>💸 مبلغ کسر شده در هر اسکن (€)</label>
+                <input type="number" id="feeAmount" value="1" step="0.01" min="0">
+                <label>📁 Account Number</label>
+                <input type="text" id="accountNumber" value="">
+            </div>
+        </div>
+
+        <!-- تب کارت -->
+        <div class="tab-content" id="tab-card">
+            <div class="section">
+                <div class="section-title">💳 اطلاعات کارت</div>
+                <label>💳 Card Number (۱۶ رقم)</label>
+                <input type="text" id="cardNumber" value="" maxlength="16">
+                <label>📅 Expiry Date (YYYY/MM/DD)</label>
+                <input type="text" id="expiryDate" value="" maxlength="10" placeholder="مثلا 2030/12/31">
+                <label>🔒 Cvv2 (۳ رقم)</label>
+                <input type="text" id="cvv2" value="" maxlength="3">
+                <label>📋 Line Card</label>
+                <input type="text" id="lineCard" value="">
+                <label>📍 Zip Code</label>
+                <input type="text" id="zipCode" value="">
+                <label>🔑 Security Key</label>
+                <input type="text" id="securityKey" value="">
+            </div>
+        </div>
+
+        <!-- تب امنیت -->
+        <div class="tab-content" id="tab-security">
+            <div class="section">
+                <div class="section-title">🔐 رمزها و امنیت</div>
+                <label>🔐 PIN کارت (۴ رقم)</label>
+                <input type="text" id="pin" value="" maxlength="4" inputmode="numeric" placeholder="مثلا 1234">
+                <label>🔑 Password لاگین اپ (۶ رقم)</label>
+                <input type="text" id="password" value="" maxlength="6">
+
+                <div style="background: rgba(244,67,54,0.08); border: 1px solid rgba(244,67,54,0.4); border-radius: 10px; padding: 12px; margin-top: 15px;">
+                    <label style="color: #f44336; display: flex; align-items: center; gap: 8px; cursor: pointer; margin-top: 0;">
+                        <input type="checkbox" id="lockCardCheckbox" style="width: 18px; height: 18px; margin: 0;">
+                        🔒 قفل کردن کارت (جلوگیری از رایت مجدد)
+                    </label>
+                    <p style="font-size: 10px; color: #f44336; margin-top: 8px; text-align: center; line-height: 1.6;">
+                        هشدار: با فعال کردن این گزینه، اگر کارت با اپ دیگری رایت شود، اپلیکیشن شما آن را نامعتبر می‌داند.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- دکمه‌های عملیات -->
+        <div class="section">
+            <div class="section-title">⚡ عملیات</div>
+            <div class="btn-row">
+                <button class="btn-save" onclick="saveData()">💾 ذخیره</button>
+                <button class="btn-write" onclick="writeToCard()">📝 رایت روی کارت</button>
+            </div>
+            <div class="btn-row">
+                <button class="btn-load" onclick="loadData()">📥 بارگذاری</button>
+                <button class="btn-sync" onclick="syncWithEmployeeApp()">🔄 همگام‌سازی</button>
+            </div>
+            <button class="btn-test" onclick="testSave()">🧪 تست Firebase</button>
+            <button class="btn-danger" onclick="clearAll()">🗑️ پاک کردن</button>
+            <button class="btn-danger" onclick="logout()" style="background:#666;">🚪 خروج از حساب</button>
+
+            <div class="status" id="status">⏳ آماده...</div>
+            <div class="warning-box" id="warningBox">⚠️ این Employee ID در اپ کارمندی وجود ندارد.</div>
+            <div class="security-notice">🔒 رمز پین به صورت هش ذخیره می‌شود</div>
+        </div>
+
+        <!-- کنترل وضعیت سیستم -->
         <div class="status-control">
             <h3>⚙️ کنترل وضعیت سیستم (اسکنر)</h3>
             <div class="btn-row">
@@ -84,95 +458,24 @@
             <div class="current-status-text" id="adminConnStatus">وضعیت فعلی: در حال بارگذاری...</div>
         </div>
 
+        <!-- ارسال اعلان -->
         <div class="message-control">
             <h3>📢 ارسال اعلان (Notification)</h3>
-            <input type="text" id="adminMessage" placeholder="متن پیام (مثلا: Hello)" style="text-align: center; margin-bottom: 10px;">
+            <input type="text" id="adminMessage" placeholder="متن پیام (مثلا: Hello)" style="text-align: center;">
             <div class="msg-row">
-                <div style="width: 50%;">
-                    <label style="text-align: right;">تعداد نمایش:</label>
+                <div>
+                    <label>تعداد نمایش:</label>
                     <input type="number" id="maxViews" value="1" min="1" max="100">
                 </div>
-                <div style="width: 50%;">
-                    <label style="text-align: right;">مدت اعتبار (ساعت):</label>
+                <div>
+                    <label>مدت اعتبار (ساعت):</label>
                     <input type="number" id="validHours" value="1" min="1" max="720">
                 </div>
             </div>
             <button class="btn-send-msg" onclick="sendNotification()">🚀 ارسال اعلان</button>
         </div>
 
-        <label>👥 انتخاب کارمند (از اپ امپولی)</label>
-        <select id="employeeList" onchange="selectEmployee()">
-            <option value="">⏳ در حال بارگذاری...</option>
-        </select>
-
-        <label>🆔 Employee ID (۱۳ رقم)</label>
-        <input type="text" id="empId" value="" maxlength="13">
-
-        <label>👤 Account Name</label>
-        <input type="text" id="accountName" value="">
-
-        <label>💳 Card Number (۱۶ رقم)</label>
-        <input type="text" id="cardNumber" value="" maxlength="16">
-
-        <label>💰 Salary (€)</label>
-        <input type="text" id="salary" value="">
-
-        <label>💸 مبلغ کسر شده در هر اسکن (€)</label>
-        <input type="number" id="feeAmount" value="1" step="0.01" min="0">
-
-        <label>📁 Account Number</label>
-        <input type="text" id="accountNumber" value="">
-
-        <label>🔑 Security Key</label>
-        <input type="text" id="securityKey" value="">
-
-        <label>📍 Zip Code</label>
-        <input type="text" id="zipCode" value="">
-
-        <label>🔒 Cvv2 (۳ رقم)</label>
-        <input type="text" id="cvv2" value="" maxlength="3">
-
-        <label>📋 Line Card</label>
-        <input type="text" id="lineCard" value="">
-
-        <label>📅 Expiry Date (YYYY/MM/DD)</label>
-        <input type="text" id="expiryDate" value="" maxlength="10" placeholder="مثلا 2030/12/31">
-
-        <label>📞 Phone (۱۱ رقم)</label>
-        <input type="text" id="phone" value="" maxlength="11">
-
-        <label>🔐 PIN کارت (۴ رقم)</label>
-        <input type="text" id="pin" value="" maxlength="4" inputmode="numeric" placeholder="مثلا 1234">
-
-        <label>🔑 Password لاگین اپ (۶ رقم)</label>
-        <input type="text" id="password" value="" maxlength="6">
-
-        <div style="background: rgba(244,67,54,0.1); border: 1px solid #f44336; border-radius: 10px; padding: 15px; margin-top: 15px;">
-            <label style="color: #f44336; display: flex; align-items: center; gap: 10px; cursor: pointer; margin-top: 0;">
-                <input type="checkbox" id="lockCardCheckbox" style="width: 20px; height: 20px; margin: 0;">
-                🔒 قفل کردن کارت (جلوگیری از رایت مجدد)
-            </label>
-            <p style="font-size: 11px; color: #f44336; margin-top: 8px; text-align: center;">
-                هشدار: با فعال کردن این گزینه، اگر کارت با اپ دیگری رایت شود، اپلیکیشن شما آن را نامعتبر می‌داند.
-            </p>
-        </div>
-
-        <div class="btn-row">
-            <button class="btn-save" onclick="saveData()">💾 ذخیره</button>
-            <button class="btn-write" onclick="writeToCard()">📝 رایت روی کارت</button>
-        </div>
-        <div class="btn-row">
-            <button class="btn-load" onclick="loadData()">📥 بارگذاری</button>
-            <button class="btn-sync" onclick="syncWithEmployeeApp()">🔄 همگام‌سازی</button>
-        </div>
-        <button class="btn-test" onclick="testSave()">🧪 تست Firebase</button>
-        <button class="btn-danger" onclick="clearAll()">🗑️ پاک کردن</button>
-        <button class="btn-danger" onclick="logout()" style="background:#666;">🚪 خروج از حساب</button>
-
-        <div class="status" id="status">⏳ آماده...</div>
-        <div class="warning-box" id="warningBox">⚠️ این Employee ID در اپ کارمندی وجود ندارد.</div>
-        <div class="security-notice">🔒 رمز پین به صورت هش ذخیره می‌شود</div>
-
+        <!-- پیش‌نمایش کارت -->
         <div class="card-preview" id="cardPreview">
             <h3>💳 COMMERZBANK</h3>
             <div class="item">🌐 Status: <span id="pStatus">-</span></div>
@@ -210,6 +513,17 @@
 
         const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzgNrxMBNaEOadV57xLxEHkkLpm97ReznlVy3vhgkRgsN6B7ZllP8A8xyo0QGKSd3IM/exec';
 
+        let employeeSecurityLogsRef = null;
+
+        // ===== تب‌ها =====
+        function switchTab(tabName, btn) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            btn.classList.add('active');
+            document.getElementById('tab-' + tabName).classList.add('active');
+        }
+
+        // ===== احراز هویت =====
         auth.onAuthStateChanged((user) => {
             if (user) {
                 document.getElementById('loginOverlay').style.display = 'none';
@@ -222,11 +536,50 @@
             }
         });
 
+        // ===== لاگ امنیتی کارمند =====
+        function listenEmployeeSecurityLogs(empId) {
+            const container = document.getElementById('employeeSecurityLogList');
+            if (!container) return;
+
+            if (employeeSecurityLogsRef) {
+                employeeSecurityLogsRef.off();
+                employeeSecurityLogsRef = null;
+            }
+
+            if (!empId) {
+                container.innerHTML = '<div class="empty-log">کارمندی انتخاب نشده است.</div>';
+                return;
+            }
+
+            container.innerHTML = '<div class="empty-log">در حال بارگذاری...</div>';
+
+            employeeSecurityLogsRef = db.ref('employees/' + empId + '/security_logs').limitToLast(30);
+            employeeSecurityLogsRef.on('value', (snap) => {
+                const data = snap.val();
+                if (!data) {
+                    container.innerHTML = '<div class="empty-log">برای این کارمند لاگی ثبت نشده است.</div>';
+                    return;
+                }
+
+                const logs = Object.values(data).sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+
+                container.innerHTML = logs.map(log => `
+                    <div class="log-item">
+                        <div class="log-row">🚨 کارت کپی شده</div>
+                        <div class="log-row">UID: ${log.copiedUid || 'UNKNOWN'}</div>
+                        <div class="log-row">UID اصلی: ${log.originalUid || 'UNKNOWN'}</div>
+                        <div class="log-row">Employee ID: ${log.empId || '-'}</div>
+                        <div class="log-time">زمان: ${log.time || '-'} - ${log.date || '-'}</div>
+                    </div>
+                `).join('');
+            });
+        }
+
         function loginAdmin() {
             const email = document.getElementById('adminEmail').value;
             const pass = document.getElementById('adminPassword').value;
             const errEl = document.getElementById('loginError');
-            
+
             auth.signInWithEmailAndPassword(email, pass)
                 .then(() => { errEl.style.display = 'none'; })
                 .catch((error) => {
@@ -257,12 +610,12 @@
             const msg = document.getElementById('adminMessage').value.trim();
             const maxViews = parseInt(document.getElementById('maxViews').value) || 1;
             const validHours = parseInt(document.getElementById('validHours').value) || 1;
-            
+
             if (!msg) { showStatus('❌ لطفا یک پیام بنویسید', '#f44336'); return; }
-            
+
             try {
                 showStatus('⏳ در حال ارسال اعلان...', '#ffd700');
-                
+
                 const newNotifRef = db.ref('notifications').push();
                 await newNotifRef.set({
                     message: msg,
@@ -273,7 +626,7 @@
 
                 const tokensSnap = await db.ref('fcm_tokens').once('value');
                 const tokensData = tokensSnap.val();
-                
+
                 if (tokensData && tokensData.scanner_devices) {
                     const tokens = Object.values(tokensData.scanner_devices);
                     const promises = tokens.map(token => {
@@ -288,7 +641,7 @@
                     });
                     await Promise.all(promises);
                 }
-                
+
                 showStatus('✅ اعلان با موفقیت ثبت و ارسال شد', '#4caf50');
                 document.getElementById('adminMessage').value = '';
             } catch (error) {
@@ -334,7 +687,7 @@
                 phone: document.getElementById('phone').value.trim(),
                 pin: document.getElementById('pin').value.trim(),
                 password: document.getElementById('password').value.trim(),
-                isCardLocked: document.getElementById('lockCardCheckbox').checked 
+                isCardLocked: document.getElementById('lockCardCheckbox').checked
             };
         }
 
@@ -345,12 +698,7 @@
             document.getElementById('pBank').textContent = data.nameBank || 'COMMERZBANK';
             document.getElementById('pName').textContent = data.accountName || data.name || '-';
             document.getElementById('pCard').textContent = data.cardNumber || '-';
-            
-            // ✅ فرمت جدید برای پیش‌نمایش
-            let cleanSal = String(data.salary || data.accountBalance || '0').replace(/[€,]/g, '');
-            let numSal = parseFloat(cleanSal) || 0;
-            document.getElementById('pSalary').textContent = numSal.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2}) + ' €';
-
+            document.getElementById('pSalary').textContent = '€' + (data.salary || data.accountBalance || '0');
             document.getElementById('pFee').textContent = '€' + (data.feeAmount || '1');
             document.getElementById('pAccountNum').textContent = data.account || data.accountNumber || '-';
             document.getElementById('pKey').textContent = data.securityKey || '-';
@@ -396,9 +744,13 @@
 
         function selectEmployee() {
             const empId = document.getElementById('employeeList').value;
-            if (!empId) return;
+            if (!empId) {
+                listenEmployeeSecurityLogs(null);
+                return;
+            }
             document.getElementById('empId').value = empId;
             loadData();
+            listenEmployeeSecurityLogs(empId);
         }
 
         async function saveData() {
@@ -407,7 +759,7 @@
             showStatus('⏳ در حال ذخیره...', '#ffd700');
             try {
                 const balanceNum = parseInt(String(data.salary || '0').replace(/,/g, '')) || 0;
-                
+
                 let expiryStr;
                 if (data.expiryDate && /^\d{4}\/\d{2}\/\d{2}$/.test(data.expiryDate)) {
                     expiryStr = data.expiryDate;
@@ -415,12 +767,12 @@
                     const d = new Date(); d.setFullYear(d.getFullYear() + 5);
                     expiryStr = d.toISOString().split('T')[0].replace(/-/g, '/');
                 }
-                
+
                 const hashedPin = hashPin(data.pin);
 
                 const fullData = {
                     empId: data.empId, id: data.empId, name: data.accountName, accountName: data.accountName, cardNumber: data.cardNumber,
-                    salary: data.salary, // عدد خام ذخیره میشه
+                    salary: data.salary,
                     accountBalance: balanceNum, balance: balanceNum,
                     feeAmount: data.feeAmount || "1",
                     account: data.accountNumber, accountNumber: data.accountNumber,
@@ -430,11 +782,19 @@
                     securityKey: data.securityKey, lineCard: data.lineCard,
                     pinHash: hashedPin, password: data.password,
                     nameBank: 'COMMERZBANK', cardStatus: 'Online', status: 'ONLINE', lastUpdate: Date.now(),
-                    cardLocked: data.isCardLocked 
+                    cardLocked: data.isCardLocked
                 };
 
                 await db.ref('employees/' + data.empId).update(fullData);
-                showStatus('✅ ذخیره شد!', '#4caf50');
+
+                await db.ref('system_settings/admin_card_update').set({
+                    empId: data.empId,
+                    newBalance: data.salary,
+                    adminToken: 'ADMIN_UPDATE_' + Date.now(),
+                    timestamp: Date.now()
+                });
+
+                showStatus('✅ ذخیره شد! اپ اندروید منتظر کارت است...', '#4caf50');
                 updatePreview(fullData);
                 document.getElementById('warningBox').classList.remove('show');
             } catch (err) { console.error(err); showStatus('❌ خطا: ' + err.message, '#f44336'); }
@@ -461,9 +821,9 @@
                 document.getElementById('lineCard').value = data.lineCard || '';
                 document.getElementById('expiryDate').value = data.expiry || '';
                 document.getElementById('phone').value = data.phone || data.mobile || '';
-                document.getElementById('pin').value = ''; 
+                document.getElementById('pin').value = '';
                 document.getElementById('password').value = data.password || '';
-                document.getElementById('lockCardCheckbox').checked = data.cardLocked || false; 
+                document.getElementById('lockCardCheckbox').checked = data.cardLocked || false;
                 updatePreview(data);
                 document.getElementById('warningBox').classList.remove('show');
                 showStatus('✅ داده بارگذاری شد!', '#4caf50');
@@ -489,15 +849,13 @@
             try {
                 if (!('NDEFReader' in window)) { throw new Error('NFC پشتیبانی نمیشه'); }
                 const writer = new NDEFReader();
-                
+
                 const lockToken = data.isCardLocked ? `LOCKED_${data.empId}_${data.password}` : `OPEN_${data.empId}`;
 
-                // ✅ فرمت‌دهی به موجودی برای نوشتن روی کارت
                 let cleanSal = String(data.salary || '0').replace(/[€,]/g, '');
                 let numSal = parseFloat(cleanSal) || 0;
                 let formattedBalance = numSal.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
-                
-                // متن نهایی که روی کارت نوشته میشه
+
                 let balanceText = `Balance: ${formattedBalance} €`;
 
                 const records = [
@@ -505,17 +863,38 @@
                     { recordType: 'text', data: '?' + data.empId + '=' + data.cardNumber + ';' },
                     { recordType: 'text', data: 'MSG:Use official app with PIN' },
                     { recordType: 'text', data: 'SEC:' + lockToken },
-                    { recordType: 'text', data: balanceText } // ✅ نوشتن موجودی با فرمت جدید
+                    { recordType: 'text', data: balanceText }
                 ];
-                
+
                 await writer.write({ records: records });
-                showStatus('✅ رایت موفق!', '#4caf50');
+
+                showStatus('✅ رایت موفق! حالا کارت رو دوباره به گوشی بچسبون تا UID ذخیره بشه...', '#ffd700');
+
+                setTimeout(async () => {
+                    try {
+                        const reader = new NDEFReader();
+                        await reader.scan();
+                        reader.onreading = (event) => {
+                            const serialNumber = event.serialNumber;
+                            if (serialNumber) {
+                                db.ref('employees/' + data.empId).update({
+                                    cardUID: serialNumber
+                                });
+                                showStatus('✅ UID کارت ذخیره شد: ' + serialNumber, '#4caf50');
+                            }
+                        };
+                        setTimeout(() => {
+                            showStatus('⚠️ UID ذخیره نشد. لطفاً کارت رو دوباره بزن.', '#ff9800');
+                        }, 15000);
+                    } catch (e) { console.error(e); }
+                }, 2000);
+
                 if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
-                alert('✅ رایت روی کارت با موفقیت انجام شد!');
+                alert('✅ رایت روی کارت با موفقیت انجام شد! حالا کارت را دوباره به گوشی بچسبانید تا UID ذخیره شود.');
             } catch (err) {
                 console.error(err);
-                if (err.name === 'NotAllowedError') { showStatus('⚠️ لطفاً به NFC اجازه دسترسی بده', '#ff9800'); } 
-                else if (err.name === 'AbortError') { showStatus('⏱️ زمان تموم شد', '#ff9800'); } 
+                if (err.name === 'NotAllowedError') { showStatus('⚠️ لطفاً به NFC اجازه دسترسی بده', '#ff9800'); }
+                else if (err.name === 'AbortError') { showStatus('⏱️ زمان تموم شد', '#ff9800'); }
                 else { showStatus('❌ خطا: ' + err.message, '#f44336'); }
             }
         }
